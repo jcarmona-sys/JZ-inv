@@ -93,7 +93,7 @@ python tools/check_static.py
 
 En el repositorio `JZ-inv`, elige **Settings → Pages → Deploy from a branch → main → /docs**. Repite el empaquetado después de modificar archivos fuente. El nombre del usuario/repo para el QR de prueba se cambia con `--base-url` si el destino aprobado es distinto.
 
-El repositorio local está en la rama `main`. Se prepara un commit local para este proyecto; no hay remoto configurado ni se ha hecho push o publicación.
+El código se publica desde `main` mediante GitHub Actions. El workflow valida y publica el paquete estático de `docs/` en GitHub Pages. Destino: <https://jcarmona-sys.github.io/JZ-inv/>.
 
 ## Validación y pendientes visuales
 
@@ -117,4 +117,4 @@ python tools/smoke_http.py
 
 Para comprobar la carpeta ya empaquetada, sirve `docs/` en otro puerto y pasa su URL a `--base-url`.
 
-La inspección visual de los PDF/JPEG sí se realizó. La revisión visual completa de la página, dos iteraciones de diseño, pruebas de dispositivos/navegadores y capturas de evidencia siguen pendientes: la herramienta de navegador de esta sesión rechazó acceso a archivos locales e indicó no intentar un método alternativo para la misma captura. No se declaran esas comprobaciones como realizadas.
+La inspección visual de los PDF/JPEG sí se realizó. Las comprobaciones estáticas y HTTP locales se completaron. La revisión visual completa en distintos dispositivos/navegadores y las capturas de evidencia quedan como validación manual pendiente; no se declaran como realizadas.
