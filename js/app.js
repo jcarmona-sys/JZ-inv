@@ -1,0 +1,107 @@
+import { initializeAnimations, initializeCard } from './animations.js'
+import { initializeCountdown } from './countdown.js'
+import { initializeInvitations } from './invitations.js'
+
+const byId = (id) => document.getElementById(id)
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+function initializeOpening() {
+  const opening = byId('opening')
+  const main = byId('contenido')
+  const openButton = byId('open-invitation')
+  const skipButton = byId('skip-opening')
+  const title = byId('hero-title')
+  let closeTimer
+
+  if (!opening || !main || !openButton || !skipButton) return
+
+  opening.hidden = false
+  opening.setAttribute('aria-hidden', 'false')
+  main.inert = true
+  document.body.classList.add('is-intro-open')
+  openButton.focus({ preventScroll: true })
+
+  const finish = (animated) => {
+    window.clearTimeout(closeTimer)
+    if (!animated || prefersReducedMotion.matches) {
+      opening.hidden = true
+      opening.setAttribute('aria-hidden', 'true')
+      main.inert = false
+      document.body.classList.remove('is-intro-open')
+      title?.focus({ preventScroll: true })
+      return
+    }
+    opening.classList.add('is-opening')
+    closeTimer = window.setTimeout(() => {
+      opening.classList.add('is-leaving')
+      window.setTimeout(() => {
+        opening.hidden = true
+        opening.setAttribute('aria-hidden', 'true')
+        main.inert = false
+        document.body.classList.remove('is-intro-open')
+        title?.focus({ preventScroll: true })
+      }, 560)
+    }, 1450)
+  }
+
+  openButton.addEventListener('click', () => finish(true), { once: true })
+  skipButton.addEventListener('click', () => finish(false), { once: true })
+  opening.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') finish(false)
+    if (event.key === 'Tab') {
+      const controls = [openButton, skipButton]
+      const first = controls[0]
+      const last = controls[controls.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+  })
+}
+
+async function loadEvent() {
+  const dataUrl = new URL('data/event.json', document.baseURI)
+  try {
+    const response = await fetch(dataUrl, { cache: 'no-cache' })
+    if (!response.ok) throw new Error(`No se pudo cargar la ficha del evento (${response.status}).`)
+    const event = await response.json()
+    const brideFirst = event.bride.split(/\s+/)[0]
+    const groomFirst = event.groom.split(/\s+/)[0]
+    byId('bride-short').textContent = brideFirst
+    byId('groom-short').textContent = groomFirst
+    byId('bride-first').textContent = brideFirst
+    byId('groom-first').textContent = groomFirst
+    byId('footer-bride').textContent = brideFirst
+    byId('footer-groom').textContent = groomFirst
+    document.querySelectorAll('[data-event-bride]').forEach((node) => { node.textContent = event.bride })
+    document.querySelectorAll('[data-event-groom]').forEach((node) => { node.textContent = event.groom })
+    document.querySelectorAll('[data-event-phrase]').forEach((node) => { node.textContent = `«${event.phrase}»` })
+    document.querySelectorAll('[data-event-date]').forEach((node) => { node.textContent = event.dateLabel })
+    document.querySelectorAll('[data-event-time]').forEach((node) => { node.textContent = event.timeLabel })
+    document.querySelectorAll('[data-event-venue]').forEach((node) => { node.textContent = event.venue })
+    document.querySelectorAll('[data-event-address]').forEach((node) => { node.textContent = event.address })
+    const mapsLink = byId('maps-link')
+    if (mapsLink) mapsLink.href = event.mapsUrl
+    const calendarLink = byId('calendar-link')
+    if (calendarLink) calendarLink.href = new URL('calendar/boda.ics', document.baseURI).href
+    const countdownMessage = byId('countdown-message')
+    if (countdownMessage) countdownMessage.textContent = `${event.dateLabel} · ${event.timeLabel}`
+    return event
+  } catch (error) {
+    console.error(error)
+    return {
+      startsAt: '2026-12-28T14:00:00-06:00',
+      dateLabel: 'Lunes 28 de diciembre de 2026',
+    }
+  }
+}
+
+initializeOpening()
+initializeCard()
+initializeAnimations()
+initializeInvitations()
+loadEvent().then((event) => initializeCountdown(event.startsAt))

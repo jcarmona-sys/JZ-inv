@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "testOnly": true,
+  "notice": "Registro sintético de demostración. No autoriza el acceso al evento.",
+  "guests": [
+    {
+      "id": "xW7HbMTJRznVVdK6q5xUWM-CZ5dURXST",
+      "folio": "DEMO-001",
+      "name": "Invitada de prueba",
+      "seats": 1,
+      "invitationType": "digital",
+      "status": "active"
+    }
+  ]
+}

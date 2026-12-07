@@ -1,0 +1,16 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//JZ-inv//Zeret and Javier Wedding//ES-MX
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:zeret-javier-20261228@jz-inv
+DTSTAMP:20261207T184322Z
+DTSTART:20261228T200000Z
+SUMMARY:Ceremonia civil y celebración — Zeret & Javier
+LOCATION:El Sauzi Terraza & Jardín\, Santos Degollado Oriente #84A\, Col.
+  Cuauhtémoc\, Zitácuaro\, Michoacán\, México
+DESCRIPTION:El amor nos encontró\; hoy elegimos construir un hogar juntos.
+URL:https://maps.app.goo.gl/6LgXZxjmRDWWbkSc6?g_st=aw
+END:VEVENT
+END:VCALENDAR

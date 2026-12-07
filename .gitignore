@@ -1,0 +1,22 @@
+# Intentionally keep raw print/source files local; the Pages package contains
+# only the small set of optimized assets used by the public invitation.
+assets/*.pdf
+assets/*.jpg
+assets/*.jpeg
+assets/pase-*.png
+assets/original.png
+assets/flores.png
+assets/ilustracion.png
+assets/optimized/source-png/
+
+# Real guest registers must never be committed to a public static repository.
+data/guests.json
+data/guests.csv
+data/guests.private.*
+
+# Python inspection/preparation artifacts
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,107 @@
+@media (min-width: 1500px) {
+  .hero { width: min(100% - 120px, 1370px); grid-template-columns: minmax(0, 1fr) minmax(380px, .8fr); }
+  .hero__card { width: 410px; }
+  .story { gap: 150px; }
+}
+
+@media (max-width: 1000px) {
+  .hero { grid-template-columns: minmax(0, .95fr) minmax(290px, .85fr); gap: 34px; }
+  .hero__copy h2 { font-size: clamp(74px, 10vw, 112px); }
+  .hero__card { width: min(100%, 345px); }
+  .celebration__details { grid-template-columns: 1fr 1fr; }
+  .map-qr { grid-column: 1 / -1; }
+  .map-qr img { width: 145px; }
+}
+
+@media (max-width: 760px) {
+  .section-shell { width: min(100% - 44px, var(--measure)); }
+  .site-header { width: calc(100% - 40px); min-height: 68px; }
+  .header-date { display: none; }
+  .site-header nav { gap: clamp(15px, 5vw, 36px); }
+  .hero { grid-template-columns: 1fr; gap: 28px; width: min(100% - 42px, 550px); min-height: unset; padding: 70px 0 90px; text-align: center; }
+  .hero::before { top: 38%; left: 50%; width: min(100vw, 560px); transform: translateX(-50%); }
+  .hero::after { top: 40%; left: 50%; width: min(100vw, 540px); transform: translateX(-50%); }
+  .hero__copy { padding: 8px 0 0; }
+  .hero__copy h2 { font-size: clamp(78px, 17vw, 112px); }
+  .hero__names { justify-items: center; }
+  .hero__quote { max-width: 430px; margin-inline: auto; }
+  .hero__card { width: min(77vw, 340px); }
+  .scroll-cue { bottom: 25px; }
+  .story { grid-template-columns: 1fr; gap: 50px; padding-block: 88px; }
+  .story__art { width: min(83vw, 410px); }
+  .story__copy { max-width: 600px; margin-inline: auto; }
+  .story__copy h2, .celebration__heading h2, .guest-pass__intro h2 { font-size: clamp(48px, 11vw, 68px); }
+  .celebration { padding-block: 90px; }
+  .celebration__heading { margin-bottom: 34px; }
+  .celebration__details { gap: 25px; }
+  .detail { min-height: 280px; padding-inline: 16px; }
+  .guest-pass { padding-block: 28px 90px; }
+}
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .section-shell { width: calc(100% - 38px); }
+  .site-header { width: calc(100% - 32px); min-height: 64px; }
+  .brand { font-size: 31px; }
+  .site-header nav { gap: 12px; }
+  .site-header nav a { font-size: 8px; letter-spacing: .08em; }
+  .hero { width: calc(100% - 38px); padding-top: 58px; }
+  .hero__copy h2 { font-size: clamp(72px, 19vw, 98px); }
+  .hero__names { font-size: 11px; }
+  .hero__quote { max-width: 340px; font-size: 20px; }
+  .hero__card { width: min(82vw, 305px); }
+  .card-caption { font-size: 12px; }
+  .story { gap: 38px; padding-block: 75px; }
+  .story__art { width: min(82vw, 350px); }
+  .story__intro { font-size: 15px; }
+  .timeline { padding-left: 23px; }
+  .timeline li { grid-template-columns: 93px 1fr; gap: 9px; }
+  .timeline time { font-size: 9px; }
+  .timeline li span { font-size: 13px; }
+  .countdown { padding: 76px 14px; }
+  .countdown h2 { max-width: 340px; margin: 14px auto 32px; font-size: clamp(37px, 10vw, 48px); }
+  .countdown__clock { gap: clamp(6px, 2.8vw, 16px); }
+  .countdown__clock div { min-width: 52px; }
+  .countdown__clock b { font-size: clamp(35px, 10vw, 48px); }
+  .countdown__clock span { font-size: 8px; letter-spacing: .1em; }
+  .countdown__clock > i { font-size: 24px; }
+  .celebration { padding-block: 75px; }
+  .celebration__details { grid-template-columns: 1fr; gap: 21px; }
+  .detail { min-height: unset; padding: 23px 17px 25px; }
+  .detail > p:not(.eyebrow) { min-height: unset; }
+  .map-qr { grid-column: auto; padding-top: 4px; }
+  .map-qr img { width: 142px; }
+  .guest-pass__intro h2 { font-size: 50px; }
+  .pass-card { grid-template-columns: 1fr; gap: 24px; margin-top: 28px; padding: 19px; }
+  .pass-card__art { width: min(70%, 250px); }
+  .pass-card__details h3 { font-size: 35px; }
+  .site-footer { padding-block: 37px 30px; }
+  .site-footer strong { font-size: 42px; }
+  .opening__frame { inset: 14px; }
+  .opening__content { padding-inline: 18px; }
+  .opening h1 { font-size: clamp(54px, 15vw, 78px); }
+}
+
+@media (max-width: 360px) {
+  .site-header nav { gap: 8px; }
+  .site-header nav a { font-size: 7px; }
+  .timeline li { grid-template-columns: 82px 1fr; gap: 6px; }
+  .countdown__clock { gap: 5px; }
+  .countdown__clock div { min-width: 46px; }
+  .countdown__clock b { font-size: 34px; }
+  .countdown__clock span { font-size: 7px; }
+  .countdown__clock > i { font-size: 19px; }
+}
+
+@media print {
+  @page { size: A5 portrait; margin: 10mm; }
+  body { background: white; }
+  body * { visibility: hidden !important; }
+  #pass-card, #pass-card * { visibility: visible !important; }
+  #pass-card[hidden] { display: none !important; }
+  #pass-card { position: absolute; inset: 0; display: grid !important; width: 100%; margin: 0; padding: 0; border: 0; box-shadow: none; grid-template-columns: 40% 1fr; gap: 8mm; }
+  .pass-card__art { align-self: center; width: 100%; }
+  .pass-card__art figcaption, .print-pass { display: none !important; }
+  .pass-card__details { align-self: center; }
+  .pass-card__qr { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

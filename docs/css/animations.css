@@ -1,0 +1,37 @@
+.reveal-ready { opacity: 0; transform: translateY(24px); transition: opacity .85s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+.reveal-ready.is-visible { opacity: 1; transform: none; }
+.hero__copy.reveal-ready { transition-delay: .08s; }
+.hero__card.reveal-ready { transition-delay: .2s; }
+.story__art.reveal-ready { transition-delay: .08s; }
+.story__copy.reveal-ready { transition-delay: .18s; }
+.celebration__details.reveal-ready { transition-delay: .12s; }
+.opening__seal { animation: seal-glow 4.5s ease-in-out infinite; }
+.opening__seal b { animation: star-glint 3.8s ease-in-out infinite; }
+.invitation-card:not(.is-flipped) { animation: card-arrive 1.3s .25s both; }
+.invitation-card__face::after { animation: frame-light 7s ease-in-out infinite; }
+.countdown__rings i:first-child { animation: ring-light 5.5s ease-in-out infinite; }
+.countdown__rings i:last-child { animation: ring-light 5.5s 1.2s ease-in-out infinite; }
+.scroll-cue span { animation: cue-drop 2s ease-in-out infinite; }
+.hero__copy.is-visible > .eyebrow { animation: text-rise .65s .05s both; }
+.hero__copy.is-visible > .hero__overline { animation: text-rise .65s .16s both; }
+.hero__copy.is-visible > h2 { animation: text-rise .8s .24s both; }
+.hero__copy.is-visible > .hero__names { animation: text-rise .72s .38s both; }
+.hero__copy.is-visible > .hero__quote { animation: text-rise .72s .52s both; }
+.story__copy.is-visible .timeline li { animation: text-rise .62s both; }
+.story__copy.is-visible .timeline li:nth-child(2) { animation-delay: .08s; }
+.story__copy.is-visible .timeline li:nth-child(3) { animation-delay: .16s; }
+.story__copy.is-visible .timeline li:nth-child(4) { animation-delay: .24s; }
+.story__copy.is-visible .timeline li:nth-child(5) { animation-delay: .32s; }
+
+@keyframes seal-glow { 50% { box-shadow: 0 0 0 9px #c4a16b18, 0 10px 44px #18050a99; } }
+@keyframes star-glint { 0%, 75%, 100% { opacity: .55; transform: rotate(0) scale(.9); } 82% { opacity: 1; transform: rotate(45deg) scale(1.15); } }
+@keyframes card-arrive { from { opacity: .25; transform: translateY(18px) rotateY(-3deg); } to { opacity: 1; transform: translateY(0) rotateY(0); } }
+@keyframes frame-light { 0%, 72%, 100% { border-color: #c4a16b80; } 78% { border-color: #eed596; box-shadow: inset 0 0 12px #f5dfad33; } }
+@keyframes ring-light { 0%, 72%, 100% { filter: drop-shadow(0 0 0 transparent); } 77% { filter: drop-shadow(0 0 7px #e7c57c); } }
+@keyframes cue-drop { 0%, 100% { transform: translateY(-3px); opacity: .6; } 50% { transform: translateY(3px); opacity: 1; } }
+@keyframes text-rise { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .reveal-ready { opacity: 1; transform: none; }
+}
