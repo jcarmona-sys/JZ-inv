@@ -91,9 +91,9 @@ python tools/package_site.py
 python tools/check_static.py
 ```
 
-En el repositorio `JZ-inv`, elige **Settings → Pages → Deploy from a branch → main → /docs**. Repite el empaquetado después de modificar archivos fuente. El nombre del usuario/repo para el QR de prueba se cambia con `--base-url` si el destino aprobado es distinto.
+En el repositorio `JZ-inv`, elige **Settings → Pages → Build and deployment → Source: GitHub Actions**. El workflow prepara y valida `docs/` antes de publicar. Repite el empaquetado después de modificar archivos fuente. El nombre del usuario/repo para el QR de prueba se cambia con `--base-url` si el destino aprobado es distinto.
 
-El código se publica desde `main` mediante GitHub Actions. El workflow valida y publica el paquete estático de `docs/` en GitHub Pages. Destino: <https://jcarmona-sys.github.io/JZ-inv/>.
+El workflow de GitHub Actions está preparado para validar y publicar el paquete estático de `docs/` desde `main`. Activa GitHub Pages con Source **GitHub Actions** en Settings → Pages para iniciar la publicación. Destino: <https://jcarmona-sys.github.io/JZ-inv/>.
 
 ## Validación y pendientes visuales
 
