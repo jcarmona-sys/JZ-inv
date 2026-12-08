@@ -1,15 +1,15 @@
 :root {
   color-scheme: light;
-  --wine: #78172c;
-  --wine-deep: #350b16;
-  --wine-mid: #521021;
-  --gold: #c4a16b;
-  --gold-pale: #e4c993;
-  --cream: #fbf2e5;
-  --cream-deep: #f2e4d1;
-  --sepia: #633821;
-  --rose: #d6a29a;
-  --olive: #85845a;
+  --wine: #792332;
+  --wine-deep: #421820;
+  --wine-mid: #5c202b;
+  --gold: #b69759;
+  --gold-pale: #dfcfaa;
+  --cream: #faf2e7;
+  --cream-deep: #f0e3d2;
+  --sepia: #633b27;
+  --rose: #cca09d;
+  --olive: #93947c;
   --ink-soft: #766053;
   --display: "Bodoni MT", Didot, "Times New Roman", Georgia, serif;
   --body: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
@@ -71,11 +71,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--wine); outline-
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(330px, .8fr); gap: clamp(36px, 8vw, 110px); align-items: center; width: min(100% - 64px, 1240px); min-height: min(830px, calc(100svh - 76px)); margin-inline: auto; padding: 68px 0 100px; isolation: isolate; }
 .hero::before { position: absolute; z-index: -1; top: 3%; left: 43%; width: min(54vw, 650px); aspect-ratio: 1; border: 1px solid #c4a16b30; border-radius: 50%; content: ""; }
 .hero::after { position: absolute; z-index: -1; top: 6%; left: calc(43% + 16px); width: min(54vw, 650px); aspect-ratio: 1; border: 1px solid #c4a16b1e; border-radius: 50%; content: ""; }
-.hero__glow { position: absolute; z-index: -2; top: 8%; right: -8%; width: 60%; height: 82%; transform: translate3d(var(--depth-x, 0px), var(--depth-y, 0px), 0); transition: transform 500ms ease-out; background: radial-gradient(ellipse, #dfc59040, #fbf2e500 68%); pointer-events: none; }
+.hero__glow { position: absolute; z-index: -2; top: 8%; right: 0; width: 60%; height: 82%; transform: translate3d(var(--depth-x, 0px), var(--depth-y, 0px), 0); transition: transform 500ms ease-out; background: radial-gradient(ellipse, #dfc59040, #fbf2e500 68%); pointer-events: none; }
 .hero__copy { padding: 25px 0 35px; }
 .hero__overline { margin: 28px 0 7px; color: var(--wine); font: 10px var(--display); letter-spacing: .18em; text-transform: uppercase; }
 .hero__overline span { color: var(--gold); }
 .hero__copy h2 { margin: 0; color: var(--wine-deep); font: 400 clamp(76px, 10.5vw, 142px)/.9 var(--script); letter-spacing: -.035em; }
+.hero__copy h2:focus { outline: 2px solid var(--gold); outline-offset: 8px; border-radius: 2px; }
 .hero__copy h2 em { color: var(--gold); font-style: normal; }
 .hero__names { display: grid; justify-items: start; gap: 2px; margin: 25px 0 18px; color: var(--sepia); font: 13px var(--display); letter-spacing: .07em; }
 .hero__names i { color: var(--wine); font: 17px var(--script); }
@@ -111,9 +112,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--wine); outline-
 .story__intro { max-width: 520px; margin: 0 0 26px; color: #765d4b; }
 .timeline { position: relative; display: grid; gap: 0; margin: 0; padding: 0 0 0 26px; list-style: none; }
 .timeline::before { position: absolute; top: 12px; bottom: 15px; left: 5px; width: 1px; background: linear-gradient(var(--gold), #c4a16b33); content: ""; }
-.timeline li { position: relative; display: grid; grid-template-columns: 118px 1fr; gap: 16px; align-items: baseline; padding: 8px 0 11px; }
+.timeline li { position: relative; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: baseline; padding: 8px 0 11px; }
 .timeline li::before { position: absolute; top: 17px; left: -25px; width: 9px; height: 9px; border: 1px solid var(--gold); border-radius: 50%; background: var(--cream); content: ""; }
-.timeline time { color: var(--wine); font: 10px var(--display); letter-spacing: .08em; white-space: nowrap; }
+.timeline__mark { color: var(--gold); font: 11px var(--display); letter-spacing: .08em; }
 .timeline li span { color: var(--ink-soft); font-size: 15px; }
 .timeline .timeline__final span { color: var(--wine-deep); font-weight: 700; }
 .timeline__final::before { background: var(--gold); box-shadow: 0 0 0 4px #c4a16b20; }
@@ -181,3 +182,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--wine); outline-
 .site-footer strong { color: var(--cream); font: 400 47px/1.2 var(--script); }
 .site-footer__date { margin-top: 8px; color: var(--gold-pale); font: 9px var(--display); letter-spacing: .28em; }
 .noscript-note { margin: 0; padding: 10px; background: #fff0d0; text-align: center; }
+
+@media (forced-colors: active) {
+  body, .site-header, .detail, .pass-card, .pass-message { color: CanvasText; background: Canvas; }
+  a, button, .eyebrow, .detail h3, .pass-card__details h3 { color: LinkText; }
+  button, a, .detail, .pass-card, .pass-message, .map-qr img { border-color: CanvasText; }
+  .opening { color: CanvasText; background: Canvas; }
+  .opening__velvet, .opening__frame, .hero__glow, .countdown, .site-footer { forced-color-adjust: none; }
+  .button:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid Highlight; }
+}

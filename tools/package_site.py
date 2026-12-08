@@ -1,4 +1,4 @@
-"""Copy only public site files into docs/ for branch-based GitHub Pages."""
+"""Copy the invitation and safe administrative shell into the Pages package."""
 
 from pathlib import Path
 import shutil
@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLISH = ROOT / "docs"
 FILES = [
     "index.html",
+    "admin.html",
     "data/event.json",
     "data/guests.example.json",
     "calendar/boda.ics",
@@ -24,6 +25,11 @@ FILES = [
     "js/animations.js",
     "js/countdown.js",
     "js/invitations.js",
+    "js/admin.js",
+    "js/supabase-config.js",
+    "js/vendor/qrcode-generator.js",
+    "js/vendor/QR-LICENSE.md",
+    "css/admin.css",
 ]
 
 for relative in FILES:

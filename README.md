@@ -1,120 +1,110 @@
 # JZ-inv — Zeret & Javier
 
-Invitación de boda estática y mobile-first, construida con HTML semántico, CSS modular y JavaScript nativo. No necesita backend, dependencias de navegador ni proceso de compilación. Los artes aprobados se conservan intactos en `assets/`; `assets/optimized/` contiene los paneles recuperados del PDF y sus copias para web.
+Invitación estática en GitHub Pages y panel privado de organización. La invitación mantiene los artes impresos aprobados; administración, invitaciones personalizadas y asistencia usarán Supabase. El padrón real no se guarda ni se publica en este repositorio.
 
-## Ejecutar localmente
+## URLs
 
-Desde la raíz del proyecto:
+- Invitación: <https://jcarmona-sys.github.io/JZ-inv/>
+- Administración: <https://jcarmona-sys.github.io/JZ-inv/admin.html>
+- Escáner: <https://jcarmona-sys.github.io/JZ-inv/admin.html#scanner>
+- Pase sintético: <https://jcarmona-sys.github.io/JZ-inv/?i=xW7HbMTJRznVVdK6q5xUWM-CZ5dURXST>
 
-```bash
+El panel y el escáner muestran acceso no disponible hasta conectar un proyecto Supabase. El pase sintético solo sirve para revisar el diseño y no permite ingresar.
+
+## Crear el proyecto Supabase gratuito
+
+Se necesita una cuenta Supabase. Crea un proyecto **Free** en [database.new](https://database.new) y elige la región disponible más cercana a Zitácuaro. Guarda el nombre, contraseña de base de datos y Project Reference en un gestor privado; no los agregues al repositorio.
+
+Después de crear el proyecto:
+
+1. En **Project Settings → API**, copia el **Project URL** y la **publishable key**. No copies la `secret` ni `service_role` key.
+2. Desde una terminal en la raíz del repositorio, enlaza el proyecto y aplica la migración incluida. La CLI solicitará la contraseña de base de datos; introdúcela directamente en la terminal y no la compartas:
+
+   ```powershell
+   npx supabase login
+   npx supabase link --project-ref TU_PROJECT_REFERENCE
+   npx supabase db push
+   ```
+
+3. En **Authentication → Users**, desactiva el registro público y crea la cuenta del personal. Copia su UUID. En SQL Editor, autorízala:
+
+   ```sql
+   insert into public.admin_users (user_id)
+   values ('UUID-DE-LA-CUENTA-ADMIN')
+   on conflict (user_id) do update set active = true;
+   ```
+
+4. Genera una clave AES privada de 32 bytes, súbela solo como secreto de Functions y despliega las funciones. En Windows PowerShell:
+
+   ```powershell
+   $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+   $bytes = New-Object byte[] 32
+   $rng.GetBytes($bytes)
+   $key = [Convert]::ToBase64String($bytes)
+   npx supabase secrets set "GUEST_TOKEN_ENCRYPTION_KEY=$key"
+   [Array]::Clear($bytes, 0, $bytes.Length)
+   Remove-Variable key, bytes, rng
+   npx supabase functions deploy --use-api
+   ```
+
+5. Comparte únicamente el Project URL y la **publishable key** para configurarlos en `js/supabase-config.js`; son valores públicos. Nunca pongas claves `secret` o `service_role` ahí. Después se publica el paquete y se valida el flujo con invitados sintéticos antes de registrar nombres reales.
+
+Para confirmar el `Project Reference`, usa el identificador que aparece en la URL del Dashboard del proyecto. La contraseña principal de Postgres no se necesita para estas instrucciones y no debe compartirse.
+
+### Seguridad aplicada
+
+- RLS está habilitado en `admin_users`, `event_tables`, `guests` y `attendance`; no se conceden permisos directos de tabla a `anon` ni `authenticated`.
+- La función pública `invite-lookup` recibe un token aleatorio de 256 bits y devuelve únicamente nombre, folio, lugares y mesa de ese pase activo. La vista pública nunca registra asistencia.
+- Las funciones administrativas verifican el JWT de Supabase y la lista privada `admin_users` antes de usar el cliente de servidor.
+- El hash SHA-256 del token permite encontrar un pase; su token recuperable se cifra AES-GCM en la base. La clave de cifrado y la `service_role` key solo viven en el entorno privado de Supabase Functions.
+- El navegador conserva la sesión solo en memoria; al recargar hay que volver a iniciar sesión. No guarda credenciales en `localStorage`.
+- El escáner valida pases activos y crea como máximo un ingreso por folio. Los accesos desconocidos y revocados no se registran.
+- La base no incluye invitados reales. La lista de ejemplo es un único registro sintético y se marca como tal.
+
+La Free Plan sirve para pruebas y el padrón de esta escala, pero pausa proyectos con poca actividad por una semana y no incluye copias de seguridad automáticas. Antes de depender del escáner el día del evento, revisa que el proyecto esté activo y considera un plan con respaldos; no se ha contratado ningún plan pagado.
+
+## Operación del panel
+
+- **Invitados:** crear, editar, buscar por nombre o folio, importar CSV, exportar CSV, revocar o restaurar pases.
+- **Pases:** cada alta crea un folio `JZ-###` y un token aleatorio. Editar el nombre o la mesa no cambia ese token. El panel puede copiar el enlace, descargar el QR SVG o imprimir el pase con el arte original.
+- **Mesas:** crear, cambiar nombre/capacidad, asignar invitados individualmente o en grupo, ver lugares asignados y dejar invitados sin mesa. La base valida la capacidad durante cada asignación.
+- **Asistencia:** escanear el QR con la cámara cuando el navegador ofrezca `BarcodeDetector`, o buscar manualmente por nombre/folio. Si un navegador móvil no admite lectura QR, usa la búsqueda manual. No se registra nada al abrir el pase público.
+- **Etiquetas:** selecciona uno o varios invitados y pulsa “Etiquetas QR · imprimir / PDF”. Cada hoja tamaño carta tiene hasta 20 etiquetas de 36 × 42 mm, con QR vectorial de 25 mm y folio. La medida propuesta de 30 × 30 mm no permite incluir un QR de 25 mm y el folio; por eso se usa una etiqueta un poco más alta.
+- **Mesa de Zeret y Javier:** créala como cualquier otra mesa con capacidad 2; número y capacidad no están fijados en el código.
+
+El CSV usa encabezados `nombre,apellido,personas,notas`; `nombre` es obligatorio. La importación procesa una fila por invitado. Si una solicitud falla, verifica el resultado en la lista antes de volver a importar para evitar crear registros duplicados.
+
+## Arquitectura
+
+- `index.html`, `css/`, `js/`: invitación pública HTML/CSS/JavaScript, responsive y sin framework.
+- `assets/optimized/`: versiones web derivadas de la invitación y el pase aprobados. Los PDF originales y las siluetas fuente no se modifican. Las artes impresas están aplanadas, por lo que sus flores, anillos y siluetas no se separan ni animan individualmente.
+- `admin.html`, `css/admin.css`, `js/admin.js`: administración y escáner privados; la cámara solo se solicita al pulsar “Abrir cámara”.
+- `supabase/migrations/`: tablas, índices, folios, control transaccional de capacidad, asistencia e `lookup_invitation`.
+- `supabase/functions/`: consulta pública mínima, gestión administrativa cifrada y registro de asistencia.
+- `docs/`: paquete estático que publica GitHub Pages. El empaquetador no copia los PDF, las fotos fuente, la lista real ni los 80 QR secuenciales.
+
+El QR generador local `qrcode-generator` está fijado y conserva su licencia MIT en `js/vendor/QR-LICENSE.md`. La invitación no lo descarga hasta que se abre un pase personalizado; administración lo carga localmente para generar e imprimir QR sin enviar enlaces a terceros.
+
+## Desarrollo y comprobaciones
+
+```powershell
 python -m http.server 8000 --bind 127.0.0.1
-```
-
-Abre `http://127.0.0.1:8000/`. Las páginas como módulos ES y el registro de ejemplo requieren HTTP; abrir `index.html` como `file://` no es una prueba válida del comportamiento de JavaScript.
-
-La página general no muestra un pase. Para probar el único pase sintético:
-
-```text
-http://127.0.0.1:8000/?i=xW7HbMTJRznVVdK6q5xUWM-CZ5dURXST
-```
-
-El QR de demostración apunta a la URL prevista de GitHub Pages y funcionará como enlace después de una publicación autorizada. El pase y el folio `DEMO-001` están marcados como prueba y no autorizan el ingreso.
-
-## Experiencia y accesibilidad
-
-- Apertura con cortinas vino, sello Z & J, acción de abrir y opción para saltar la secuencia.
-- Frente y reverso originales en tarjeta 3D 2:3, con control accesible por teclado y toque.
-- Línea del tiempo con las cinco fechas proporcionadas, revelado progresivo, profundidad suave y ornamentos discretos.
-- Cuenta regresiva al 28 de diciembre de 2026 a las 2:00 p. m. en `America/Mexico_City`; al llegar la fecha muestra una despedida apropiada.
-- Datos del lugar, enlace oficial de Maps, QR legible y calendario ICS descargable e imprimible.
-- Pase de prueba imprimible, oculto por omisión y visible solo al resolver el ID de demostración.
-- Se respeta `prefers-reduced-motion`, se puede abrir o saltar la introducción con teclado y se ofrecen textos alternativos para los recursos gráficos.
-- No hay música automática ni galería ficticia. `assets/photos/` documenta dónde añadir fotos reales autorizadas; hasta recibirlas, la sección no se muestra.
-- No se cargan fuentes ni librerías externas. El lettering de la pareja se mantiene como parte del arte original; la interfaz usa tipografías serif disponibles en el sistema.
-
-## Recursos gráficos inspeccionados
-
-Los PDF permanecen sin cambios en `assets/`:
-
-- `Invitaciones_8_8x13_2_carta.pdf` tiene dos PNG incrustados de 724 × 1086 px. Se extrajeron directamente a `assets/optimized/source-png/tarjeta-frente.png` y `tarjeta-reverso.png`; no se rasterizó la página ni se recomprimieron esas copias.
-- `Pases_4x6_carta_20_por_hoja.pdf` contiene el arte del pase en PNG de 1024 × 1536 px, extraído como `assets/optimized/source-png/pase-impreso.png`.
-- Las copias WebP de calidad 94 empleadas por el sitio pesan aproximadamente 160 KB (frente), 126 KB (reverso), 188 KB (pase) y 64 KB (ilustración); conservan las dimensiones de origen. La versión PNG lossless extraída queda disponible localmente como referencia.
-- Los PDF contienen imágenes aplanadas; no hay capas de siluetas, anillos, flores, fondos o tipografía que se puedan animar por separado. Se conservan las siluetas sin reconstrucción y se anima la tarjeta completa y su entorno.
-- `assets/mapa.png` es un QR de 410 × 410 px. Se decodificó a `https://maps.app.goo.gl/6LgXZxjmRDWWbkSc6?g_st=aw`.
-- Existen 80 PNG de QR en `assets/pase-001.png` a `assets/pase-080.png`; sus contenidos son folios secuenciales, no identificadores aleatorios ni controles de acceso. Se preservan localmente pero no se usan en la página ni se copian al sitio publicado.
-- `INVITACIÓN.jpeg`, `PASE.jpeg`, `original.png`, `flores.png` e `ilustracion.png` permanecen intactos. Los archivos de origen y los QR secuenciales están excluidos de Git por `.gitignore`; el paquete de Pages solo contiene los recursos necesarios para la experiencia.
-
-Para volver a inspeccionar y preparar derivados (requiere Python con PyMuPDF, Pillow y OpenCV), ejecuta:
-
-```bash
-python tools/inspect_assets.py
-python tools/prepare_assets.py
-```
-
-Para generar una sola nueva credencial sintética (requiere el paquete Python `qrcode`):
-
-```bash
-python tools/generate_demo_pass.py --base-url https://jcarmona-sys.github.io/JZ-inv/
-```
-
-Este script reemplaza el único registro de prueba y su QR. No genera invitados reales ni crea una lista de pases.
-Al regenerarlo, copia el nuevo ID de `data/guests.example.json` en la URL local de prueba que uses.
-
-## Datos del evento
-
-Edita `data/event.json` para actualizar nombres, fecha, hora, sede, dirección, Maps y frase. Después regenera el calendario y el paquete:
-
-```bash
-python tools/create_calendar.py
 python tools/package_site.py
-python tools/check_static.py
-```
-
-El calendario convierte el inicio desde el offset de `startsAt` a UTC. No añade hora de término ni duración porque no se proporcionaron. La línea del tiempo está en `index.html`; sus fechas son las propuestas en el brief y se pueden editar allí.
-
-## Pases: límites y alternativas
-
-La lista real de invitados todavía no existe en este proyecto. `data/guests.example.json` contiene solo una persona sintética para revisar el flujo. El archivo del ejemplo es público y la página cliente no es un sistema de autorización real; no añadas nombres ni cantidades reales a él.
-
-**A. Enlaces estáticos y validación manual:** preparar un enlace por invitado desde una tabla privada y validar el folio manualmente en la entrada. Es una opción simple, pero GitHub Pages expone el código y los IDs distribuidos pueden reenviarse o reutilizarse. No impide duplicados.
-
-**B. Validación privada con un servicio externo:** una función o API valida un ID aleatorio, administra el estado de uso y limita la respuesta a los datos de ese pase. Requiere proveedor, controles y costos/operación; no se creó ni contrató un servicio. Además, QR e identificadores en sí no sustituyen la verificación en puerta.
-
-GitHub Pages aloja contenido público y estático. No se incluye una lista real en JSON ni se presenta el pase de ejemplo como acceso válido. `.gitignore` excluye rutas destinadas a registros reales.
-
-## Preparación y despliegue a GitHub Pages
-
-El sitio fuente vive en la raíz. `docs/` es un paquete copiado sin compilación, listo para GitHub Pages desde una rama; el empaquetador incluye únicamente HTML, CSS, JS, el evento y los artes optimizados necesarios. **No copia los PDF fuente, la invitación JPEG, ni los 80 QR secuenciales.**
-
-```bash
-python tools/package_site.py
-python tools/check_static.py
-```
-
-En el repositorio `JZ-inv`, elige **Settings → Pages → Build and deployment → Source: GitHub Actions**. El workflow prepara y valida `docs/` antes de publicar. Repite el empaquetado después de modificar archivos fuente. El nombre del usuario/repo para el QR de prueba se cambia con `--base-url` si el destino aprobado es distinto.
-
-El workflow de GitHub Actions está preparado para validar y publicar el paquete estático de `docs/` desde `main`. Activa GitHub Pages con Source **GitHub Actions** en Settings → Pages para iniciar la publicación. Destino: <https://jcarmona-sys.github.io/JZ-inv/>.
-
-## Validación y pendientes visuales
-
-Comandos de validación estática:
-
-```bash
 python tools/check_static.py
 node --check js/app.js
 node --check js/animations.js
 node --check js/countdown.js
 node --check js/invitations.js
-```
-
-Para revisión manual en navegador, usa el servidor HTTP local indicado arriba. Comprueba cortinas, saltar intro, tarjeta y control de reverso, movimiento reducido, navegación por teclado, cuenta regresiva, Maps, QR, archivo ICS, estado general sin ID, el pase sintético, ID inválido e impresión.
-
-Con el servidor en marcha, verifica recursos y ruta de prueba por HTTP con:
-
-```bash
+node --check js/admin.js
 python tools/smoke_http.py
 ```
 
-Para comprobar la carpeta ya empaquetada, sirve `docs/` en otro puerto y pasa su URL a `--base-url`.
+Abre `http://127.0.0.1:8000/` para revisar la invitación y `http://127.0.0.1:8000/admin.html` para el panel. El inicio de sesión y las operaciones que dependen de Supabase no funcionarán hasta configurar un proyecto, desplegar las funciones y poner su Project URL y publishable key en el archivo de configuración.
 
-La inspección visual de los PDF/JPEG sí se realizó. Las comprobaciones estáticas y HTTP locales se completaron. La revisión visual completa en distintos dispositivos/navegadores y las capturas de evidencia quedan como validación manual pendiente; no se declaran como realizadas.
+El workflow de GitHub Pages despliega el paquete `docs/` en pushes a `main`. No se suben PDF fuente, invitaciones JPEG, QR secuenciales ni padrones reales.
+
+## Pruebas realizadas y pendientes
+
+Antes de conectar Supabase se pueden verificar estructura, referencias, permisos/grants de la migración, ausencia de claves privadas en archivos de navegador, la ruta estática y el QR sintético. La validación real de autenticación, RLS contra un proyecto, persistencia multi-dispositivo, alta de invitados, asignación concurrente, check-in duplicado y exportación requiere completar el setup anterior. No se han cargado invitados reales.
+
+Pendiente tras crear el proyecto: prueba de extremo a extremo con datos sintéticos, verificación de una cámara Android/iOS real, confirmar el QR impreso con escáner físico y generar capturas de evidencia. En etiquetas, el QR se imprime como SVG vectorial a 25 mm para evitar rasterización; aun así, hacer una prueba de lectura antes de imprimir el lote.

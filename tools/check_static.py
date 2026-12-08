@@ -26,18 +26,18 @@ class LocalReferences(HTMLParser):
                 self.references.append(value.split("#", 1)[0].split("?", 1)[0])
 
 
-parser = LocalReferences()
-html = (ROOT / "index.html").read_text(encoding="utf-8")
-parser.feed(html)
-if len(parser.ids) != len(set(parser.ids)):
-    errors.append("HTML contains duplicate id attributes")
-
-for reference in parser.references:
-    if not reference:
-        continue
-    path = ROOT / reference
-    if not path.exists():
-        errors.append(f"Missing local reference: {reference}")
+for page in ("index.html", "admin.html"):
+    parser = LocalReferences()
+    html = (ROOT / page).read_text(encoding="utf-8")
+    parser.feed(html)
+    if len(parser.ids) != len(set(parser.ids)):
+        errors.append(f"{page} contains duplicate id attributes")
+    for reference in parser.references:
+        if not reference:
+            continue
+        path = ROOT / reference
+        if not path.exists():
+            errors.append(f"Missing local reference in {page}: {reference}")
 
 for stylesheet in (ROOT / "css").glob("*.css"):
     content = stylesheet.read_text(encoding="utf-8")
@@ -81,6 +81,13 @@ for required in (
     "assets/optimized/pase-impreso.webp",
     "assets/optimized/pase-demo.png",
     "assets/mapa.png",
+    "js/vendor/qrcode-generator.js",
+    "js/vendor/QR-LICENSE.md",
+    "js/supabase-config.js",
+    "supabase/migrations/20261208000000_invitation_admin.sql",
+    "supabase/functions/invite-lookup/index.ts",
+    "supabase/functions/manage-invitations/index.ts",
+    "supabase/functions/check-in/index.ts",
     ".nojekyll",
 ):
     if not (ROOT / required).exists():
@@ -94,15 +101,34 @@ if public_files:
         errors.append("Print source PDFs must not be in the Pages package")
     if "index.html" not in public_files:
         errors.append("docs/ is missing its entry page")
+    for required in ("admin.html", "css/admin.css", "js/admin.js", "js/supabase-config.js", "js/vendor/qrcode-generator.js"):
+        if required not in public_files:
+            errors.append(f"docs/ is missing {required}")
+
+browser_sources = [ROOT / "js/admin.js", ROOT / "js/supabase-config.js", ROOT / "js/invitations.js"]
+if any("SUPABASE_SERVICE_ROLE_KEY" in path.read_text(encoding="utf-8") for path in browser_sources):
+    errors.append("A service-role key name must not appear in browser source")
+if "GUEST_TOKEN_ENCRYPTION_KEY" in "\n".join(path.read_text(encoding="utf-8") for path in browser_sources):
+    errors.append("The guest token encryption secret must not appear in browser source")
+
+migration = (ROOT / "supabase/migrations/20261208000000_invitation_admin.sql").read_text(encoding="utf-8").lower()
+for table in ("admin_users", "event_tables", "guests", "attendance"):
+    if f"alter table public.{table} enable row level security" not in migration:
+        errors.append(f"RLS is not enabled on {table}")
+if "revoke all on public.admin_users, public.event_tables, public.guests, public.attendance from public, anon, authenticated" not in migration:
+    errors.append("Direct browser table grants must be revoked")
+if "grant execute on function public.lookup_invitation(text) to anon, authenticated" not in migration:
+    errors.append("The limited public invitation lookup is not granted")
 
 if errors:
     for error in errors:
         print(f"FAIL: {error}")
     raise SystemExit(1)
 
-print("PASS: HTML local references and IDs")
+print("PASS: public and admin HTML references and IDs")
 print("PASS: CSS brace balance")
 print("PASS: official event data, local time and Maps URL")
 print("PASS: ICS UTF-8, CRLF, folding and exact start time")
 print("PASS: one synthetic test pass; no real guest list")
 print("PASS: original artwork derivatives and GitHub Pages marker")
+print("PASS: Supabase RLS migration, limited public lookup, and no frontend secrets")

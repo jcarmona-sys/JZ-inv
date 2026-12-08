@@ -15,6 +15,7 @@ base = parser.parse_args().base_url.rstrip("/") + "/"
 paths = [
     "",
     f"?i={demo_id}",
+    "admin.html",
     "css/style.css",
     "css/animations.css",
     "css/responsive.css",
@@ -22,6 +23,10 @@ paths = [
     "js/animations.js",
     "js/countdown.js",
     "js/invitations.js",
+    "js/admin.js",
+    "js/supabase-config.js",
+    "js/vendor/qrcode-generator.js",
+    "css/admin.css",
     "data/event.json",
     "data/guests.example.json",
     "calendar/boda.ics",
@@ -41,4 +46,6 @@ for path in paths:
             raise SystemExit(f"HTTP check failed: {path or '/'}")
         if path.startswith("?") and b"Zeret &amp; Javier" not in content and b"Zeret & Javier" not in content:
             raise SystemExit("The invitation route did not return the page")
-print("PASS: local HTTP assets and synthetic pass route")
+        if path == "admin.html" and (b"Administraci" not in content or b"login-panel" not in content):
+            raise SystemExit("The administrative route did not return the login shell")
+print("PASS: local HTTP assets, invitation and private admin shell")

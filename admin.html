@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#421820" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="color-scheme" content="light" />
+    <base href="./" />
+    <link rel="stylesheet" href="css/admin.css" />
+    <title>Administración privada · Zeret & Javier</title>
+  </head>
+  <body class="admin-body">
+    <a class="admin-skip" href="#admin-main">Saltar al contenido</a>
+    <header class="admin-header">
+      <a class="admin-brand" href="index.html" aria-label="Volver a la invitación">Z <i>&</i> J</a>
+      <div><p class="admin-eyebrow">Espacio privado</p><h1>Invitados & celebración</h1></div>
+      <a class="admin-back" href="index.html">Ver invitación ↗</a>
+    </header>
+
+    <main id="admin-main" class="admin-main">
+      <section class="admin-login" id="login-panel" aria-labelledby="login-title">
+        <div class="admin-login__ornament" aria-hidden="true">✧</div>
+        <p class="admin-eyebrow">Acceso reservado al personal</p>
+        <h2 id="login-title">Iniciar sesión</h2>
+        <p>Este panel requiere una cuenta autorizada por Zeret y Javier.</p>
+        <div class="admin-setup-note" id="setup-notice" hidden>
+          La base privada todavía no está conectada. Consulta <a href="https://github.com/jcarmona-sys/JZ-inv#crear-el-proyecto-supabase-gratuito">los pasos de configuración</a>.
+        </div>
+        <form id="login-form" autocomplete="on">
+          <label for="login-email">Correo del administrador</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" required />
+          <label for="login-password">Contraseña</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          <button class="admin-button admin-button--primary" type="submit">Entrar al panel</button>
+        </form>
+        <p class="admin-note" id="login-status" role="status" aria-live="polite">La sesión se mantiene solo en memoria en esta pestaña.</p>
+      </section>
+
+      <section id="admin-app" hidden>
+        <div class="admin-welcome">
+          <div><p class="admin-eyebrow">Control de invitados</p><h2>Preparativos con calma.</h2></div>
+          <button class="admin-button admin-button--quiet" id="sign-out" type="button">Cerrar sesión</button>
+        </div>
+        <nav class="admin-nav" aria-label="Administración">
+          <button type="button" data-view="overview" aria-current="page">Resumen</button>
+          <button type="button" data-view="guests">Invitados</button>
+          <button type="button" data-view="tables">Mesas</button>
+          <button type="button" data-view="scanner">Asistencia</button>
+        </nav>
+
+        <section class="admin-view" id="view-overview" aria-labelledby="overview-title">
+          <h2 id="overview-title" class="visually-hidden">Resumen</h2>
+          <div class="admin-stats">
+            <article><span>Pases activos</span><strong id="stat-active">—</strong></article>
+            <article><span>Lugares autorizados</span><strong id="stat-seats">—</strong></article>
+            <article><span>Ingresos registrados</span><strong id="stat-arrived">—</strong></article>
+            <article><span>Sin mesa</span><strong id="stat-unassigned">—</strong></article>
+          </div>
+          <article class="admin-card admin-card--welcome">
+            <p class="admin-eyebrow">El gran día · 28 de diciembre de 2026</p>
+            <h3>Un solo lugar para organizarlo todo.</h3>
+            <p>Los datos del padrón se guardan en la base privada. No se escriben en archivos públicos ni se almacenan en este navegador.</p>
+            <button class="admin-button admin-button--primary" type="button" data-go-view="guests">Administrar invitados</button>
+          </article>
+        </section>
+
+        <section class="admin-view" id="view-guests" aria-labelledby="guests-title" hidden>
+          <div class="section-heading"><div><p class="admin-eyebrow">Pases personalizados</p><h2 id="guests-title">Invitados</h2></div><button class="admin-button admin-button--primary" id="new-guest" type="button">Añadir invitado</button></div>
+          <div class="admin-toolbar">
+            <label class="search-field"><span class="visually-hidden">Buscar por nombre o folio</span><input id="guest-search" type="search" placeholder="Buscar nombre o folio" autocomplete="off" /></label>
+            <label class="admin-button admin-button--quiet file-button">Importar CSV<input id="csv-input" type="file" accept=".csv,text/csv" /></label>
+            <button class="admin-button admin-button--quiet" id="export-csv" type="button">Exportar CSV</button>
+          </div>
+          <div class="admin-card guest-form-card" id="guest-form-card" hidden>
+            <div class="section-heading"><div><p class="admin-eyebrow">Pase digital</p><h3 id="guest-form-title">Nuevo invitado</h3></div><button class="icon-button" id="close-guest-form" type="button" aria-label="Cerrar formulario">×</button></div>
+            <form id="guest-form" class="admin-form">
+              <input type="hidden" id="guest-id" />
+              <label>Nombre<input id="guest-first-name" maxlength="100" required autocomplete="off" /></label>
+              <label>Apellido <span class="optional">opcional</span><input id="guest-last-name" maxlength="100" autocomplete="off" /></label>
+              <label>Personas autorizadas<input id="guest-party-size" type="number" min="1" max="20" value="1" required /></label>
+              <label>Mesa <span class="optional">opcional</span><select id="guest-table"><option value="">Sin asignar</option></select></label>
+              <label class="form-wide">Observaciones <span class="optional">opcional</span><textarea id="guest-notes" rows="2" maxlength="500"></textarea></label>
+              <div class="form-wide form-actions"><button class="admin-button admin-button--primary" type="submit" id="save-guest">Crear pase</button><button class="admin-button admin-button--quiet" type="button" id="cancel-guest">Cancelar</button></div>
+            </form>
+            <p class="admin-note" id="guest-form-status" role="status" aria-live="polite"></p>
+            <div id="new-pass-result" class="new-pass-result" hidden></div>
+          </div>
+          <div class="selection-bar" id="selection-bar" hidden>
+            <span id="selection-count">0 seleccionados</span>
+            <label><span class="visually-hidden">Mesa para los invitados seleccionados</span><select id="bulk-table"><option value="">Sin asignar</option></select></label>
+            <button class="admin-button admin-button--quiet" id="assign-selected" type="button">Asignar mesa</button>
+            <button class="admin-button admin-button--quiet" id="print-labels" type="button">Etiquetas QR · imprimir / PDF</button>
+          </div>
+          <div class="admin-table-wrap"><table class="admin-table">
+            <thead><tr><th><span class="visually-hidden">Seleccionar</span><input id="select-all" type="checkbox" aria-label="Seleccionar todos los resultados" /></th><th>Invitado / folio</th><th>Lugares</th><th>Mesa</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="guest-rows"><tr><td colspan="6" class="table-empty">Inicia sesión para cargar el padrón.</td></tr></tbody>
+          </table></div>
+          <p class="admin-note" id="guest-list-status" role="status" aria-live="polite"></p>
+          <div class="csv-help"><strong>Formato CSV:</strong> columnas opcionales <code>nombre,apellido,personas,notas</code>. La primera fila debe contener esos encabezados. La importación crea un pase único por fila.</div>
+        </section>
+
+        <section class="admin-view" id="view-tables" aria-labelledby="tables-title" hidden>
+          <div class="section-heading"><div><p class="admin-eyebrow">Distribución configurable</p><h2 id="tables-title">Mesas</h2></div></div>
+          <form id="table-form" class="table-form admin-card">
+            <label>Nombre o número<input id="table-label" maxlength="60" placeholder="Mesa 1" required /></label>
+            <label>Capacidad de personas<input id="table-capacity" type="number" min="1" max="60" value="8" required /></label>
+            <button class="admin-button admin-button--primary" type="submit">Crear mesa</button>
+          </form>
+          <div id="table-list" class="table-list"></div>
+          <p class="admin-note">La mesa de Zeret y Javier puede registrarse por separado con capacidad para 2. Las capacidades se pueden cambiar; el sistema impide asignar más lugares de los disponibles.</p>
+        </section>
+
+        <section class="admin-view" id="view-scanner" aria-labelledby="scanner-title" hidden>
+          <div class="section-heading"><div><p class="admin-eyebrow">Ingreso al evento</p><h2 id="scanner-title">Registrar asistencia</h2></div></div>
+          <div class="scanner-layout">
+            <div class="admin-card scanner-card">
+              <video id="scanner-video" playsinline muted aria-label="Vista de la cámara para escanear el código QR" hidden></video>
+              <div class="camera-placeholder" id="camera-placeholder"><span aria-hidden="true">⌗</span><p>El escáner solicita acceso a la cámara solo al iniciarlo.</p></div>
+              <div class="scanner-actions"><button class="admin-button admin-button--primary" id="start-scanner" type="button">Abrir cámara</button><button class="admin-button admin-button--quiet" id="stop-scanner" type="button" hidden>Cerrar cámara</button></div>
+              <p class="admin-note" id="scanner-status" role="status" aria-live="polite">El escaneo solo está disponible para cuentas administrativas.</p>
+            </div>
+            <div class="admin-card manual-checkin">
+              <p class="admin-eyebrow">Alternativa manual</p><h3>Buscar invitado</h3>
+              <label for="manual-search">Nombre, folio o pegar enlace del QR</label>
+              <div class="manual-search-row"><input id="manual-search" type="search" placeholder="Ej. JZ-001" autocomplete="off" /><button class="admin-button admin-button--quiet" id="manual-search-button" type="button">Buscar</button></div>
+              <div id="manual-results" class="manual-results"></div>
+              <div id="checkin-result" class="checkin-result" role="status" aria-live="polite" hidden></div>
+            </div>
+          </div>
+          <p class="admin-note">Una invitación registra una llegada por grupo, de acuerdo con sus lugares autorizados. Un segundo escaneo queda marcado como utilizado previamente; no crea otra asistencia.</p>
+        </section>
+      </section>
+    </main>
+    <footer class="admin-footer"><span>Privado · JZ-inv</span><span>Los datos de invitados no forman parte de GitHub Pages.</span></footer>
+
+    <script src="js/vendor/qrcode-generator.js"></script>
+    <script type="module" src="js/admin.js"></script>
+  </body>
+</html>

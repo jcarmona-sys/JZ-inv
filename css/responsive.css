@@ -44,7 +44,7 @@
   .site-header { width: calc(100% - 32px); min-height: 64px; }
   .brand { font-size: 31px; }
   .site-header nav { gap: 12px; }
-  .site-header nav a { font-size: 8px; letter-spacing: .08em; }
+  .site-header nav a { min-height: 44px; display: inline-flex; align-items: center; font-size: 10px; letter-spacing: .06em; }
   .hero { width: calc(100% - 38px); padding-top: 58px; }
   .hero__copy h2 { font-size: clamp(72px, 19vw, 98px); }
   .hero__names { font-size: 11px; }
@@ -55,8 +55,8 @@
   .story__art { width: min(82vw, 350px); }
   .story__intro { font-size: 15px; }
   .timeline { padding-left: 23px; }
-  .timeline li { grid-template-columns: 93px 1fr; gap: 9px; }
-  .timeline time { font-size: 9px; }
+  .timeline li { grid-template-columns: 35px 1fr; gap: 9px; }
+  .timeline__mark { font-size: 10px; }
   .timeline li span { font-size: 13px; }
   .countdown { padding: 76px 14px; }
   .countdown h2 { max-width: 340px; margin: 14px auto 32px; font-size: clamp(37px, 10vw, 48px); }
@@ -83,9 +83,10 @@
 }
 
 @media (max-width: 360px) {
-  .site-header nav { gap: 8px; }
-  .site-header nav a { font-size: 7px; }
-  .timeline li { grid-template-columns: 82px 1fr; gap: 6px; }
+  .site-header { width: calc(100% - 24px); }
+  .site-header nav { gap: 5px; }
+  .site-header nav a { font-size: 9px; letter-spacing: 0; }
+  .timeline li { grid-template-columns: 30px 1fr; gap: 7px; }
   .countdown__clock { gap: 5px; }
   .countdown__clock div { min-width: 46px; }
   .countdown__clock b { font-size: 34px; }
