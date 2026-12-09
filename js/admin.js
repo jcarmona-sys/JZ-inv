@@ -1,4 +1,5 @@
-import { INVITATION_BASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabaseConfigured } from './supabase-config.js?v=20261208-phase2'
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabaseConfigured } from './supabase-config.js?v=20261208-phase2'
+import { buildInvitationUrl, createQrSvg, downloadPng, downloadSvg, qrSvgDataUrl } from './qr.js?v=20261209-qr-fix'
 
 const $ = (id) => document.getElementById(id)
 const state = { session: null, guests: [], tables: [], selected: new Set(), camera: null, scanTimer: 0, detector: null }
@@ -98,29 +99,21 @@ async function signOut() {
   setStatus('login-status', 'Cerraste sesión.')
 }
 
-function qrSvg(value) {
-  if (typeof window.qrcode !== 'function') throw new Error('No se pudo cargar el generador local de QR.')
-  const qr = window.qrcode(0, 'Q')
-  qr.addData(value, 'Byte')
-  qr.make()
-  return qr.createSvgTag(5, 4)
-}
+const qrSvg = (value, title) => createQrSvg(buildInvitationUrl(value), { title })
 
-function svgData(svg) { return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` }
-
-function downloadSvg(svg, fileName) {
-  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' })
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = `${fileName}.svg`
-  anchor.click()
-  URL.revokeObjectURL(url)
+async function showQr(guest, link = null) {
+  const resolvedLink = link || await getLink(guest)
+  const image = $('admin-qr-image')
+  image.src = qrSvgDataUrl(await qrSvg(resolvedLink, `Código QR del pase ${guest.folio}`))
+  image.alt = `Código QR personal del pase ${guest.folio}.`
+  $('admin-qr-title').textContent = `Código QR · ${guest.folio}`
+  $('admin-qr-folio').textContent = `${fullName(guest)} · ${guest.party_size} ${guest.party_size === 1 ? 'lugar' : 'lugares'} · ${guestTableName(guest) || 'Mesa por asignar'}`
+  $('admin-qr-dialog').showModal()
 }
 
 async function getLink(guest) {
   const result = await functionCall('manage-invitations', { action: 'get_link', id: guest.id })
-  return result.link
+  return buildInvitationUrl(result.link)
 }
 
 function guestTableName(guest) {
@@ -176,15 +169,16 @@ function rowHtml(guest) {
   const restoreAction = guest.status === 'revoked'
     ? '<button type="button" data-action="restore">Restaurar</button>'
     : '<button type="button" data-action="revoke">Revocar</button>'
+  const passActions = guest.status === 'active'
+    ? '<button type="button" data-action="view">Ver invitación</button><button type="button" data-action="copy">Copiar enlace</button><button type="button" data-action="qr">Mostrar QR</button><button type="button" data-action="qr-svg">Descargar SVG</button><button type="button" data-action="qr-png">Descargar PNG</button>'
+    : '<span class="admin-note">Pase revocado · QR inactivo</span>'
   return `<tr data-guest-id="${escapeHtml(guest.id)}">
     <td><input type="checkbox" data-select-guest aria-label="Seleccionar ${escapeHtml(fullName(guest))}" ${state.selected.has(guest.id) ? 'checked' : ''} /></td>
     <td><span class="guest-name">${escapeHtml(fullName(guest))}</span><span class="guest-folio">${escapeHtml(guest.folio)}</span></td>
     <td>${escapeHtml(guest.party_size)}</td><td>${escapeHtml(guestTableName(guest) || '—')}</td>
     <td><span class="status-pill${stateClass}">${stateLabel}</span></td>
     <td><div class="row-actions">
-      <button type="button" data-action="copy">Copiar enlace</button>
-      <button type="button" data-action="qr">QR</button>
-      <button type="button" data-action="edit">Editar</button>${restoreAction}
+      ${passActions}<button type="button" data-action="edit">Editar</button>${restoreAction}
     </div></td></tr>`
 }
 
@@ -209,8 +203,9 @@ function renderGuests() {
   $('guest-rows').innerHTML = guests.length
     ? guests.map(rowHtml).join('')
     : '<tr><td colspan="6" class="table-empty">No hay invitados que coincidan.</td></tr>'
-  $('selection-bar').hidden = state.selected.size === 0
+  $('selection-bar').hidden = false
   $('selection-count').textContent = `${state.selected.size} seleccionados`
+  $('assign-selected').disabled = state.selected.size === 0
   $('select-all').checked = guests.length > 0 && guests.every((guest) => state.selected.has(guest.id))
   renderStats()
 }
@@ -271,8 +266,9 @@ function showGuestForm(guest = null) {
 function showNewPassResult(guest, link) {
   const result = $('new-pass-result')
   if (!result) return
+  link = buildInvitationUrl(link)
   const safeLink = escapeHtml(link)
-  result.innerHTML = `<p><strong>Pase creado · ${escapeHtml(guest.folio)}</strong></p><label>Enlace personal<input readonly value="${safeLink}" /></label><div class="row-actions"><button type="button" data-pass-action="copy">Copiar enlace</button><button type="button" data-pass-action="qr">Descargar QR SVG</button><button type="button" data-pass-action="label">Imprimir etiqueta</button><button type="button" data-pass-action="edit">Editar invitado</button><button type="button" data-pass-action="print">Imprimir pase</button></div>`
+  result.innerHTML = `<p><strong>Pase creado · ${escapeHtml(guest.folio)}</strong></p><label>Enlace personal<input readonly value="${safeLink}" /></label><div class="row-actions"><button type="button" data-pass-action="view">Ver invitación</button><button type="button" data-pass-action="copy">Copiar enlace</button><button type="button" data-pass-action="qr">Mostrar QR</button><button type="button" data-pass-action="qr-svg">Descargar SVG</button><button type="button" data-pass-action="qr-png">Descargar PNG</button><button type="button" data-pass-action="label">Imprimir etiqueta</button><button type="button" data-pass-action="edit">Editar invitado</button><button type="button" data-pass-action="print">Imprimir pase</button></div>`
   result.dataset.guestId = guest.id
   result.hidden = false
   result.dataset.link = link
@@ -418,7 +414,7 @@ function writePrintWindow(win, { title, body, styles }) {
 
 async function printPass(guest, win = window.open('', '_blank')) {
   const link = await getLink(guest)
-  const qr = svgData(qrSvg(link))
+  const qr = qrSvgDataUrl(await qrSvg(link, `Código QR del pase ${guest.folio}`))
   const image = new URL('assets/optimized/pase-impreso.webp', document.baseURI).href
   writePrintWindow(win, {
     title: `Pase ${guest.folio}`,
@@ -427,24 +423,28 @@ async function printPass(guest, win = window.open('', '_blank')) {
   })
 }
 
-async function printLabels(guests, win = window.open('', '_blank'), { includeName = false, qrSize = 22 } = {}) {
+async function printLabels(guests, win = window.open('', '_blank'), { includeName = false, qrSize = 25 } = {}) {
   if (!guests.length) throw new Error('Selecciona al menos un pase para imprimir etiquetas.')
   if (!win) throw new Error('Permite ventanas emergentes para imprimir las etiquetas.')
-  const safeQrSize = [18, 22, 26].includes(Number(qrSize)) ? Number(qrSize) : 22
-  const cellSize = safeQrSize + (includeName ? 12 : 7)
+  const safeQrSize = [18, 22, 25, 30].includes(Number(qrSize)) ? Number(qrSize) : 25
+  const cellSize = safeQrSize + (includeName ? 12 : 5)
   const columns = Math.min(6, Math.floor(192 / (cellSize + 2)))
   const rowsPerPage = Math.floor(248 / (cellSize + 1))
   const columnGap = 2
   const rowGap = 1
   setStatus('guest-list-status', 'Preparando QR de etiquetas…')
-  const labels = await Promise.all(guests.map(async (guest) => ({ guest, link: await getLink(guest) })))
+  const labels = await Promise.all(guests.map(async (guest) => {
+    const link = await getLink(guest)
+    const svg = await qrSvg(link, `Código QR del pase ${guest.folio}`)
+    return { guest, link, qr: qrSvgDataUrl(svg) }
+  }))
   const perPage = columns * rowsPerPage
   const pages = Array.from({ length: Math.ceil(labels.length / perPage) }, (_, page) => labels.slice(page * perPage, page * perPage + perPage))
-  const body = `<main>${pages.map((items, page) => `<section class="sheet" aria-label="Hoja ${page + 1}">${items.map(({ guest, link }) => `<article class="label${includeName ? ' label--named' : ''}"><img src="${svgData(qrSvg(link))}" alt="Código QR ${escapePrint(guest.folio)}"><strong>${escapePrint(guest.folio)}</strong>${includeName ? `<span>${escapePrint(fullName(guest))}</span>` : ''}</article>`).join('')}</section>`).join('')}</main>`
+  const body = `<main>${pages.map((items, page) => `<section class="sheet" aria-label="Hoja ${page + 1}">${items.map(({ guest, qr }) => `<article class="label${includeName ? ' label--named' : ''}"><img src="${qr}" alt="Código QR ${escapePrint(guest.folio)}"><strong>${escapePrint(guest.folio)}</strong>${includeName ? `<span>${escapePrint(fullName(guest))}</span>` : ''}</article>`).join('')}</section>`).join('')}</main>`
   writePrintWindow(win, {
     title: 'Etiquetas QR · Zeret y Javier',
     body,
-    styles: `*{box-sizing:border-box}body{margin:0;color:#111;font:10pt Arial,sans-serif}.sheet{display:grid;grid-template-columns:repeat(${columns},${cellSize}mm);grid-auto-rows:${cellSize}mm;column-gap:${columnGap}mm;row-gap:${rowGap}mm;justify-content:center;align-content:start;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}.label{display:grid;grid-template-rows:${includeName ? `${safeQrSize}mm 4mm 1fr` : `${safeQrSize}mm 5mm`};gap:.2mm;justify-items:center;align-items:center;width:${cellSize}mm;height:${cellSize}mm;border:.2mm dashed #888;break-inside:avoid;overflow:hidden;background:#fff}.label img{display:block;width:${safeQrSize}mm;height:${safeQrSize}mm;margin:auto;image-rendering:pixelated}.label strong{align-self:center;max-width:100%;overflow:hidden;font:700 6pt/5mm Arial,sans-serif;letter-spacing:.02em;white-space:nowrap}.label--named span{align-self:start;max-width:100%;overflow:hidden;font:5pt/1.1 Arial,sans-serif;text-align:center;text-overflow:ellipsis;white-space:nowrap}@page{size:letter;margin:16mm 10mm}@media screen{body{padding:20px;background:#eee}.sheet{min-height:247mm;width:190mm;margin:0 auto 20px;padding:0;background:white;box-shadow:0 3px 20px #0002}}`,
+    styles: `*{box-sizing:border-box}body{margin:0;color:#111;font:10pt Arial,sans-serif}.sheet{display:grid;grid-template-columns:repeat(${columns},${cellSize}mm);grid-auto-rows:${cellSize}mm;column-gap:${columnGap}mm;row-gap:${rowGap}mm;justify-content:center;align-content:start;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}.label{display:grid;grid-template-rows:${includeName ? `${safeQrSize}mm 4mm 1fr` : `${safeQrSize}mm 4.5mm`};gap:.2mm;justify-items:center;align-items:center;width:${cellSize}mm;height:${cellSize}mm;border:.2mm dashed #888;break-inside:avoid;overflow:hidden;background:#fff}.label img{display:block;width:${safeQrSize}mm;height:${safeQrSize}mm;margin:auto;image-rendering:pixelated}.label strong{align-self:center;max-width:100%;overflow:hidden;font:700 6pt/4.5mm Arial,sans-serif;letter-spacing:.02em;white-space:nowrap}.label--named span{align-self:start;max-width:100%;overflow:hidden;font:5pt/1.1 Arial,sans-serif;text-align:center;text-overflow:ellipsis;white-space:nowrap}@page{size:letter;margin:16mm 10mm}@media screen{body{padding:20px;background:#eee}.sheet{min-height:247mm;width:190mm;margin:0 auto 20px;padding:0;background:white;box-shadow:0 3px 20px #0002}}`,
   })
   setStatus('guest-list-status', `${labels.length} etiquetas listas. Elige “Guardar como PDF” o una impresora en el diálogo.`)
 }
@@ -624,8 +624,16 @@ function bindEvents() {
     const row = button.closest('tr'), guest = state.guests.find((item) => item.id === row.dataset.guestId)
     try {
       if (button.dataset.action === 'edit') showGuestForm(guest)
+      if (button.dataset.action === 'view') {
+        const passWindow = window.open('about:blank', '_blank')
+        const link = await getLink(guest)
+        if (passWindow) { passWindow.opener = null; passWindow.location.replace(link) }
+        else setStatus('guest-list-status', 'Permite ventanas emergentes para ver la invitación.')
+      }
       if (button.dataset.action === 'copy') await navigator.clipboard.writeText(await getLink(guest))
-      if (button.dataset.action === 'qr') downloadSvg(qrSvg(await getLink(guest)), guest.folio)
+      if (button.dataset.action === 'qr') await showQr(guest)
+      if (button.dataset.action === 'qr-svg') downloadSvg(await qrSvg(await getLink(guest), `Código QR del pase ${guest.folio}`), guest.folio)
+      if (button.dataset.action === 'qr-png') await downloadPng(await getLink(guest), guest.folio)
       if (button.dataset.action === 'revoke' || button.dataset.action === 'restore') {
         await functionCall('manage-invitations', { action: button.dataset.action === 'revoke' ? 'revoke_guest' : 'restore_guest', id: guest.id })
         await loadData()
@@ -641,7 +649,10 @@ function bindEvents() {
     const guest = state.guests.find((item) => item.id === $('new-pass-result').dataset.guestId)
     try {
       if (action === 'copy') await navigator.clipboard.writeText(link)
-      if (action === 'qr' && guest) downloadSvg(qrSvg(link), guest.folio)
+      if (action === 'view') window.open(link, '_blank', 'noopener,noreferrer')
+      if (action === 'qr' && guest) await showQr(guest, link)
+      if (action === 'qr-svg' && guest) downloadSvg(await qrSvg(link, `Código QR del pase ${guest.folio}`), guest.folio)
+      if (action === 'qr-png' && guest) await downloadPng(link, guest.folio)
       if (action === 'label' && guest) await printLabels([guest])
       if (action === 'edit' && guest) showGuestForm(guest)
       if (action === 'print' && guest) await printPass(guest)
@@ -714,10 +725,17 @@ function bindEvents() {
     } catch (error) { setStatus('guest-list-status', error.message, 'error') }
   })
   $('print-labels').addEventListener('click', async () => {
-    const selectedGuests = state.guests.filter((guest) => state.selected.has(guest.id))
+    const selectedGuests = $('label-scope').value === 'all'
+      ? state.guests.filter((guest) => guest.status === 'active')
+      : state.guests.filter((guest) => state.selected.has(guest.id) && guest.status === 'active')
     const options = { includeName: $('label-show-name').checked, qrSize: Number($('label-qr-size').value) }
-    try { await printLabels(selectedGuests, undefined, options) } catch (error) { setStatus('guest-list-status', error.message, 'error') }
+    try {
+      if (!selectedGuests.length) throw new Error($('label-scope').value === 'all' ? 'No hay pases activos para imprimir.' : 'Selecciona al menos un pase activo o elige “Todos los activos”.')
+      await printLabels(selectedGuests, undefined, options)
+    } catch (error) { setStatus('guest-list-status', error.message, 'error') }
   })
+
+  $('close-admin-qr').addEventListener('click', () => $('admin-qr-dialog').close())
 
   $('table-form').addEventListener('submit', async (event) => {
     event.preventDefault()

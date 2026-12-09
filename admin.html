@@ -102,8 +102,9 @@
             <label><span class="visually-hidden">Mesa para los invitados seleccionados</span><select id="bulk-table"><option value="">Sin asignar</option></select></label>
             <button class="admin-button admin-button--quiet" id="assign-selected" type="button">Asignar mesa</button>
             <button class="admin-button admin-button--quiet" id="print-labels" type="button">Etiquetas QR · imprimir / PDF</button>
-            <label class="label-option"><input id="label-show-name" type="checkbox" checked /> Incluir nombre</label>
-            <label class="label-option">Tamaño del QR<select id="label-qr-size"><option value="18">18 mm</option><option value="22" selected>22 mm</option><option value="26">26 mm</option></select></label>
+            <label class="label-option">Invitados para etiquetas<select id="label-scope"><option value="selected">Seleccionados</option><option value="all">Todos los activos</option></select></label>
+            <label class="label-option"><input id="label-show-name" type="checkbox" /> Incluir nombre</label>
+            <label class="label-option">Tamaño del QR<select id="label-qr-size"><option value="18">18 mm</option><option value="22">22 mm</option><option value="25" selected>25 mm</option><option value="30">30 mm</option></select></label>
           </div>
           <div class="admin-table-wrap"><table class="admin-table">
             <thead><tr><th><span class="visually-hidden">Seleccionar</span><input id="select-all" type="checkbox" aria-label="Seleccionar todos los resultados" /></th><th>Invitado / folio</th><th>Lugares</th><th>Mesa</th><th>Estado</th><th>Acciones</th></tr></thead>
@@ -148,7 +149,11 @@
     </main>
     <footer class="admin-footer"><span>Privado · JZ-inv</span><span>Los datos de invitados no forman parte de GitHub Pages.</span></footer>
 
-    <script src="js/vendor/qrcode-generator.js"></script>
-    <script type="module" src="js/admin.js?v=20261208-production-1"></script>
+    <dialog class="admin-qr-dialog" id="admin-qr-dialog" aria-labelledby="admin-qr-title">
+      <div class="admin-qr-dialog__heading"><div><p class="admin-eyebrow">Pase individual</p><h2 id="admin-qr-title">Código QR</h2></div><button class="icon-button" id="close-admin-qr" type="button" aria-label="Cerrar código QR">×</button></div>
+      <img id="admin-qr-image" width="600" height="600" alt="Código QR personal del pase." />
+      <p id="admin-qr-folio" class="admin-note"></p>
+    </dialog>
+    <script type="module" src="js/admin.js?v=20261209-qr-fix-1"></script>
   </body>
 </html>

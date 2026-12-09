@@ -87,6 +87,7 @@ for required in (
     "data/plantilla-invitados.csv",
     "assets/mapa.png",
     "js/vendor/qrcode-generator.js",
+    "js/qr.js",
     "js/vendor/QR-LICENSE.md",
     "js/supabase-config.js",
     "supabase/migrations/20261208000000_invitation_admin.sql",
@@ -106,11 +107,11 @@ if public_files:
         errors.append("Print source PDFs must not be in the Pages package")
     if "index.html" not in public_files:
         errors.append("docs/ is missing its entry page")
-    for required in ("admin.html", "css/admin.css", "js/admin.js", "js/supabase-config.js", "js/vendor/qrcode-generator.js", "data/plantilla-invitados.csv"):
+    for required in ("admin.html", "css/admin.css", "js/admin.js", "js/qr.js", "js/invitations.js", "js/supabase-config.js", "js/vendor/qrcode-generator.js", "data/plantilla-invitados.csv"):
         if required not in public_files:
             errors.append(f"docs/ is missing {required}")
 
-browser_sources = [ROOT / "js/admin.js", ROOT / "js/supabase-config.js", ROOT / "js/invitations.js"]
+browser_sources = [ROOT / "js/admin.js", ROOT / "js/qr.js", ROOT / "js/supabase-config.js", ROOT / "js/invitations.js"]
 if any("SUPABASE_SERVICE_ROLE_KEY" in path.read_text(encoding="utf-8") for path in browser_sources):
     errors.append("A service-role key name must not appear in browser source")
 if "GUEST_TOKEN_ENCRYPTION_KEY" in "\n".join(path.read_text(encoding="utf-8") for path in browser_sources):
@@ -131,8 +132,24 @@ if 'class="map-qr"' not in map_qr or ".map-qr img" not in main_css or "aspect-ra
 if 'color-scheme: only light' not in main_css:
     errors.append("The invitation must opt out of automatic dark color transformations where supported")
 
+qr_module = (ROOT / "js/qr.js").read_text(encoding="utf-8")
+invite_client = (ROOT / "js/invitations.js").read_text(encoding="utf-8")
+admin_client = (ROOT / "js/admin.js").read_text(encoding="utf-8")
+if "createQrSvg" not in invite_client or "createQrSvg" not in admin_client:
+    errors.append("Invitation and administration must share the local QR generator")
+if "margin: cellSize * 4" not in qr_module:
+    errors.append("The personal QR must include a four-module quiet zone")
+if "https://jcarmona-sys.github.io/JZ-inv/" not in qr_module:
+    errors.append("Personal QR links must always use the production GitHub Pages origin")
+if "INVITATION_BASE_URL || window.location.href" in invite_client or "window.location.origin" in admin_client:
+    errors.append("Personal links must not depend on localhost or the current origin")
+if 'id="qr-dialog"' not in map_qr or 'id="guest-qr-large"' not in map_qr:
+    errors.append("The personal QR must include an accessible enlargement dialog")
+if "data-action=\"qr-png\"" not in admin_client or "data-action=\"qr-svg\"" not in admin_client:
+    errors.append("The guest panel must expose QR downloads in PNG and SVG")
+
 if public_files:
-    for relative in ("index.html", "admin.html", "css/style.css", "css/responsive.css", "css/admin.css", "js/app.js", "js/admin.js", "js/invitations.js", "js/supabase-config.js"):
+    for relative in ("index.html", "admin.html", "css/style.css", "css/responsive.css", "css/admin.css", "js/app.js", "js/admin.js", "js/invitations.js", "js/qr.js", "js/supabase-config.js"):
         source = ROOT / relative
         packaged = ROOT / "docs" / relative
         if packaged.is_file() and source.read_bytes() != packaged.read_bytes():

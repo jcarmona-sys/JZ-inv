@@ -1,31 +1,7 @@
+import { buildInvitationUrl, createQrSvg, qrSvgDataUrl } from './qr.js?v=20261209-qr-fix'
+
 const DEMO_NOTICE = 'Registro sintético de demostración. No autoriza el acceso al evento.'
 const DEMO_ID = 'xW7HbMTJRznVVdK6q5xUWM-CZ5dURXST'
-
-async function loadQrGenerator() {
-  if (typeof window.qrcode === 'function') return
-  await new Promise((resolve, reject) => {
-    const script = document.createElement('script')
-    script.src = new URL('js/vendor/qrcode-generator.js', document.baseURI).href
-    script.onload = resolve
-    script.onerror = () => reject(new Error('qr-unavailable'))
-    document.head.append(script)
-  })
-}
-
-function makeQr(value) {
-  const qr = window.qrcode(0, 'Q')
-  qr.addData(value, 'Byte')
-  qr.make()
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr.createSvgTag(5, 4))}`
-}
-
-function makeInviteUrl(id, configuredBase) {
-  const url = new URL(configuredBase || window.location.href)
-  url.search = ''
-  url.hash = ''
-  url.searchParams.set('i', id)
-  return url.href
-}
 
 function wrapText(context, text, maxWidth) {
   const words = String(text).split(/\s+/)
@@ -51,11 +27,10 @@ function loadImage(src) {
   })
 }
 
-async function savePassAsPng(guest, id, configuredBase, isDemo) {
-  await loadQrGenerator()
-  const url = makeInviteUrl(id, configuredBase)
+async function savePassAsPng(guest, id, isDemo) {
+  const url = buildInvitationUrl(id)
   const [qrImage, artwork] = await Promise.all([
-    loadImage(makeQr(url)),
+    loadImage(qrSvgDataUrl(await createQrSvg(url, { title: `Código QR del pase ${guest.folio}` }))),
     loadImage(new URL('assets/optimized/pase-impreso.webp', document.baseURI).href),
   ])
   const canvas = document.createElement('canvas')
@@ -159,7 +134,7 @@ function showPersonalWelcome(name) {
   welcome.hidden = false
 }
 
-function presentGuest(guest, id, isDemo, configuredBase) {
+async function presentGuest(guest, id, isDemo) {
   document.getElementById('guest-name').textContent = guest.name
   document.getElementById('guest-seats').textContent = String(guest.seats)
   document.getElementById('guest-seat-label').textContent = guest.seats === 1 ? 'persona autorizada' : 'personas autorizadas'
@@ -169,8 +144,13 @@ function presentGuest(guest, id, isDemo, configuredBase) {
   guestTable.textContent = guest.table ? `Mesa · ${guest.table}` : 'Tu mesa será asignada próximamente.'
   guestTable.hidden = false
   const qr = document.getElementById('guest-qr')
-  qr.src = makeQr(makeInviteUrl(id, configuredBase))
+  const inviteUrl = buildInvitationUrl(id)
+  const qrImage = qrSvgDataUrl(await createQrSvg(inviteUrl, { title: `Código QR del pase ${guest.folio}` }))
+  qr.src = qrImage
   qr.alt = isDemo ? 'Código QR sintético de demostración; sin validez de acceso.' : `Código QR personal del pase ${guest.folio}.`
+  const expandedQr = document.getElementById('guest-qr-large')
+  expandedQr.src = qrImage
+  expandedQr.alt = qr.alt
   const card = document.getElementById('pass-card')
   card.setAttribute('aria-label', isDemo ? 'Pase sintético de demostración, sin validez de acceso.' : `Pase de ${guest.name}, folio ${guest.folio}.`)
   card.hidden = false
@@ -210,7 +190,6 @@ export async function initializeInvitations() {
 
   let guest
   let isDemo = false
-  let configuredBase
   try {
     if (id === DEMO_ID) {
       const dataUrl = new URL('data/guests.example.json', document.baseURI)
@@ -225,8 +204,7 @@ export async function initializeInvitations() {
         }
       }
     } else {
-      const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, INVITATION_BASE_URL, supabaseConfigured } = await import('./supabase-config.js?v=20261209-pass-states')
-      configuredBase = INVITATION_BASE_URL
+      const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, supabaseConfigured } = await import('./supabase-config.js?v=20261209-pass-states')
       if (!supabaseConfigured) throw new Error('configuration-unavailable')
       const response = await fetch(`${SUPABASE_URL.replace(/\/+$/, '')}/functions/v1/invite-lookup`, {
         method: 'POST',
@@ -248,7 +226,7 @@ export async function initializeInvitations() {
       error.status = 404
       throw error
     }
-    presentGuest(guest, id, isDemo, configuredBase)
+    await presentGuest(guest, id, isDemo)
     message.hidden = true
     message.classList.remove('is-loading', 'is-error')
 
@@ -257,7 +235,7 @@ export async function initializeInvitations() {
       saveButton.disabled = true
       saveButton.textContent = 'Preparando imagen…'
       try {
-        await savePassAsPng(guest, id, configuredBase, isDemo)
+        await savePassAsPng(guest, id, isDemo)
       } catch {
         message.hidden = false
         message.classList.add('is-error')
@@ -271,6 +249,14 @@ export async function initializeInvitations() {
     message.classList.remove('is-loading')
     if (error?.status === 404 || error?.status === 410 || error?.message === 'invalid' || error?.message === 'revoked') {
       invalidLink()
+    } else if (error?.message === 'qr-unavailable' || error?.message === 'canvas-unavailable') {
+      message.classList.add('is-error')
+      message.textContent = 'El pase se encontró, pero no se pudo preparar el QR. Recarga la invitación para volver a intentarlo.'
+      if (retryButton) retryButton.hidden = false
+    } else if (error?.status >= 500) {
+      message.classList.add('is-error')
+      message.textContent = 'El servicio de consulta está temporalmente ocupado. Vuelve a intentarlo en un momento.'
+      if (retryButton) retryButton.hidden = false
     } else {
       message.classList.add('is-error')
       message.textContent = 'No pudimos cargar tu pase ahora. Comprueba tu conexión y vuelve a intentarlo.'
@@ -280,3 +266,7 @@ export async function initializeInvitations() {
 
   if (retryButton) retryButton.onclick = () => initializeInvitations()
 }
+
+const qrDialog = document.getElementById('qr-dialog')
+document.getElementById('expand-guest-qr')?.addEventListener('click', () => qrDialog?.showModal())
+document.getElementById('close-qr-dialog')?.addEventListener('click', () => qrDialog?.close())

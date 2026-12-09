@@ -195,7 +195,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .pass-card__folio { color: var(--ink-soft); font: 10px var(--display); letter-spacing: .12em; text-transform: uppercase; }
 .pass-card__folio strong { color: var(--wine); }
 .pass-card__table { display: inline-block; margin: 10px auto; padding: 8px 18px; border: 1px solid var(--gold); background: #f6eddd; color: var(--wine-deep); font: 700 16px var(--display); }
-.pass-card__qr { width: 118px; height: 118px; margin: 15px auto 8px; border: 1px solid #d7c6ac; image-rendering: pixelated; }
+.pass-card__qr-button { display: grid; justify-items: center; gap: 7px; width: fit-content; margin: 14px auto 8px; padding: 8px; border: 1px solid #d7c6ac; background: #fff; color: var(--wine); cursor: zoom-in; font: 10px var(--display); letter-spacing: .08em; }
+.pass-card__qr-button:focus-visible, .qr-dialog__close:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
+.pass-card__qr { display: block; width: 150px; height: 150px; image-rendering: pixelated; }
+.qr-dialog { width: min(92vw, 560px); max-width: 560px; padding: clamp(18px, 4vw, 34px); border: 1px solid var(--gold); background: var(--cream); color: var(--sepia); box-shadow: 0 24px 80px #24140f50; }
+.qr-dialog::backdrop { background: #24140fcc; }
+.qr-dialog__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.qr-dialog__heading h2 { margin: 0; color: var(--wine); font: 400 clamp(24px, 5vw, 38px)/1.1 var(--display); }
+.qr-dialog__close { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--gold); background: transparent; color: var(--wine); font-size: 28px; cursor: pointer; }
+.qr-dialog > img { display: block; width: min(76vw, 420px); height: auto; aspect-ratio: 1; margin: 20px auto 12px; border: 1px solid #d7c6ac; background: white; image-rendering: pixelated; }
+.qr-dialog > p { margin: 0; color: var(--ink-soft); text-align: center; font: italic 15px/1.45 var(--display); }
 .pass-card__disclaimer { margin: 0; color: #8f4e42; font: 10px var(--display); }
 .save-pass, .print-pass { margin-inline: 5px; }
 

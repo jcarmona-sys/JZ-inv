@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="css/style.css?v=20261208-refine-3" />
     <link rel="stylesheet" href="css/animations.css?v=20261208-refine-3" />
     <link rel="stylesheet" href="css/responsive.css?v=20261208-refine-3" />
-    <script type="module" src="js/app.js?v=20261208-refine-4"></script>
+    <script type="module" src="js/app.js?v=20261209-qr-fix-1"></script>
     <title>Zeret & Javier — Una invitación con amor</title>
   </head>
   <body>
@@ -160,7 +160,7 @@
             <figcaption>Diseño impreso original</figcaption>
           </figure>
           <div class="pass-card__details">
-            <p class="eyebrow">Pase de invitada</p>
+            <p class="eyebrow">Pase personal</p>
             <h3 id="guest-name">Invitada de prueba</h3>
             <p class="pass-card__status" id="guest-status">Pase activo</p>
             <p class="pass-card__event"><span>Fecha</span><b id="guest-date">Lunes 28 de diciembre de 2026</b></p>
@@ -170,12 +170,20 @@
             <p class="pass-card__seats"><b id="guest-seats">1</b><span id="guest-seat-label">persona</span></p>
             <p class="pass-card__table" id="guest-table" hidden></p>
             <p class="pass-card__folio">Folio <strong id="guest-folio">DEMO-001</strong></p>
-            <img class="pass-card__qr" id="guest-qr" src="assets/optimized/pase-demo.png" width="300" height="300" alt="Código QR del pase sintético de demostración; no válido para ingresar al evento." />
+            <button class="pass-card__qr-button" id="expand-guest-qr" type="button" aria-haspopup="dialog" aria-controls="qr-dialog" aria-label="Ampliar código QR personal">
+              <img class="pass-card__qr" id="guest-qr" src="assets/optimized/pase-demo.png" width="300" height="300" alt="" />
+              <span>Ampliar código QR</span>
+            </button>
             <p class="pass-card__disclaimer">Pase sintético de demostración · sin validez de acceso</p>
             <button class="outline-link save-pass" id="save-pass" type="button">Guardar pase como imagen</button>
             <button class="outline-link print-pass" id="print-pass" type="button">Imprimir pase <span aria-hidden="true">⌑</span></button>
           </div>
         </article>
+        <dialog class="qr-dialog" id="qr-dialog" aria-labelledby="qr-dialog-title">
+          <div class="qr-dialog__heading"><h2 id="qr-dialog-title">Código QR personal</h2><button class="qr-dialog__close" id="close-qr-dialog" type="button" aria-label="Cerrar código QR">×</button></div>
+          <img id="guest-qr-large" width="600" height="600" alt="Código QR personal del pase." />
+          <p>Este código corresponde al enlace individual de tu invitación.</p>
+        </dialog>
       </section>
 
       <footer class="site-footer">

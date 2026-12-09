@@ -23,6 +23,7 @@ FILES = [
     "css/animations.css",
     "css/responsive.css",
     "js/app.js",
+    "js/qr.js",
     "js/animations.js",
     "js/countdown.js",
     "js/invitations.js",

@@ -1,6 +1,6 @@
 import { initializeAnimations, initializeCard } from './animations.js?v=20261209-card-dialog'
 import { initializeCountdown } from './countdown.js'
-import { initializeInvitations } from './invitations.js?v=20261209-pass-states'
+import { initializeInvitations } from './invitations.js?v=20261209-qr-fix'
 
 const byId = (id) => document.getElementById(id)
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')

@@ -99,6 +99,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .selection-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 11px; border: 1px solid #d8c7ad; background: #f5ecde; }
 .selection-bar > span { margin-right: auto; color: var(--wine-deep); font-size: 13px; }
 .selection-bar select { min-width: 150px; min-height: 42px; }
+.admin-qr-dialog { width: min(92vw, 560px); max-width: 560px; max-height: 92dvh; overflow: auto; padding: clamp(18px, 4vw, 34px); border: 1px solid var(--gold); background: var(--cream-card); color: var(--sepia); box-shadow: 0 24px 80px #24140f50; }
+.admin-qr-dialog::backdrop { background: #24140fcc; }
+.admin-qr-dialog__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.admin-qr-dialog__heading h2 { margin: 0; color: var(--wine); font: 400 clamp(24px, 5vw, 38px)/1.1 var(--display); }
+.admin-qr-dialog > img { display: block; width: min(76vw, 420px); height: auto; aspect-ratio: 1; margin: 20px auto 12px; border: 1px solid #d7c6ac; background: white; image-rendering: pixelated; }
 .csv-help { margin-top: 17px; padding: 12px 14px; border-left: 3px solid var(--olive); background: #efeddf; color: #50503e; font-size: 12px; }
 .csv-help code { color: var(--wine); }
 .csv-preview { margin-block: 16px 20px; padding: clamp(14px, 3vw, 24px); }
