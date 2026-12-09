@@ -1,13 +1,17 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const cors = {
-  'Access-Control-Allow-Origin': 'https://jcarmona-sys.github.io',
+const allowedOrigins = new Set([
+  'https://jcarmona-sys.github.io',
+  'http://127.0.0.1:8000',
+  'http://localhost:8000',
+])
+const corsHeaders = (origin: string) => ({
+  ...(allowedOrigins.has(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'no-store',
-}
-const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors })
+})
 const hex = (bytes: Uint8Array) => [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')
 const base64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
 const base64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
@@ -74,7 +78,9 @@ async function decryptToken(value: string) {
 }
 
 Deno.serve(async (request) => {
-  if (request.method === 'OPTIONS') return new Response(null, { headers: cors })
+  const headers = corsHeaders(request.headers.get('Origin') ?? '')
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers })
+  if (request.method === 'OPTIONS') return new Response(null, { headers })
   if (request.method !== 'POST') return reply({ error: 'Método no permitido.' }, 405)
 
   try {

@@ -7,7 +7,7 @@
     <meta name="robots" content="noindex,nofollow" />
     <meta name="color-scheme" content="light" />
     <base href="./" />
-    <link rel="stylesheet" href="css/admin.css" />
+    <link rel="stylesheet" href="css/admin.css?v=20261208-refine-1" />
     <title>Administración privada · Zeret & Javier</title>
   </head>
   <body class="admin-body">
@@ -34,6 +34,7 @@
           <input id="login-password" name="password" type="password" autocomplete="current-password" required />
           <button class="admin-button admin-button--primary" type="submit">Entrar al panel</button>
         </form>
+        <button class="admin-button admin-button--quiet" id="retry-load-data" type="button" hidden>Reintentar carga del panel</button>
         <p class="admin-note" id="login-status" role="status" aria-live="polite">La sesión se mantiene solo en memoria en esta pestaña.</p>
       </section>
 
@@ -54,6 +55,8 @@
           <div class="admin-stats">
             <article><span>Pases activos</span><strong id="stat-active">—</strong></article>
             <article><span>Lugares autorizados</span><strong id="stat-seats">—</strong></article>
+          <article><span>Con mesa asignada</span><strong id="stat-assigned">—</strong></article>
+          <article><span>Capacidad disponible</span><strong id="stat-capacity-free">—</strong></article>
             <article><span>Ingresos registrados</span><strong id="stat-arrived">—</strong></article>
             <article><span>Sin mesa</span><strong id="stat-unassigned">—</strong></article>
           </div>
@@ -69,20 +72,28 @@
           <div class="section-heading"><div><p class="admin-eyebrow">Pases personalizados</p><h2 id="guests-title">Invitados</h2></div><button class="admin-button admin-button--primary" id="new-guest" type="button">Añadir invitado</button></div>
           <div class="admin-toolbar">
             <label class="search-field"><span class="visually-hidden">Buscar por nombre o folio</span><input id="guest-search" type="search" placeholder="Buscar nombre o folio" autocomplete="off" /></label>
+            <label class="filter-field"><span class="visually-hidden">Filtrar por mesa</span><select id="guest-table-filter"><option value="">Todas las mesas</option><option value="__unassigned">Sin mesa</option></select></label>
+            <label class="filter-field"><span class="visually-hidden">Filtrar por estado</span><select id="guest-status-filter"><option value="">Todos los estados</option><option value="active">Pase activo</option><option value="attended">Ingresó</option><option value="pending">Pendiente de ingreso</option><option value="revoked">Revocado</option></select></label>
             <label class="admin-button admin-button--quiet file-button">Importar CSV<input id="csv-input" type="file" accept=".csv,text/csv" /></label>
             <button class="admin-button admin-button--quiet" id="export-csv" type="button">Exportar CSV</button>
+            <a class="admin-button admin-button--quiet" id="download-csv-template" href="data/plantilla-invitados.csv" download>Descargar plantilla CSV</a>
           </div>
+          <section class="admin-card csv-preview" id="csv-preview" aria-labelledby="csv-preview-title" hidden>
+            <div class="section-heading"><div><p class="admin-eyebrow">Importación segura</p><h3 id="csv-preview-title">Vista previa del CSV</h3></div></div>
+            <p class="admin-note" id="csv-preview-summary" role="status" aria-live="polite"></p>
+            <div class="csv-preview-wrap"><table class="csv-preview-table"><thead><tr><th>Fila</th><th>Nombre</th><th>Apellido</th><th>Mesa</th><th>Personas</th><th>Validación</th></tr></thead><tbody id="csv-preview-rows"></tbody></table></div>
+            <div class="form-actions csv-preview-actions"><button class="admin-button admin-button--primary" id="confirm-csv-import" type="button" disabled>Importar filas válidas</button><button class="admin-button admin-button--quiet" id="cancel-csv-import" type="button">Cancelar</button></div>
+          </section>
           <div class="admin-card guest-form-card" id="guest-form-card" hidden>
             <div class="section-heading"><div><p class="admin-eyebrow">Pase digital</p><h3 id="guest-form-title">Nuevo invitado</h3></div><button class="icon-button" id="close-guest-form" type="button" aria-label="Cerrar formulario">×</button></div>
             <form id="guest-form" class="admin-form">
               <input type="hidden" id="guest-id" />
               <label>Nombre<input id="guest-first-name" maxlength="100" required autocomplete="off" /></label>
               <label>Apellido <span class="optional">opcional</span><input id="guest-last-name" maxlength="100" autocomplete="off" /></label>
-              <label>Personas autorizadas<input id="guest-party-size" type="number" min="1" max="20" value="1" required /></label>
               <label>Mesa <span class="optional">opcional</span><select id="guest-table"><option value="">Sin asignar</option></select></label>
-              <label class="form-wide">Observaciones <span class="optional">opcional</span><textarea id="guest-notes" rows="2" maxlength="500"></textarea></label>
               <div class="form-wide form-actions"><button class="admin-button admin-button--primary" type="submit" id="save-guest">Crear pase</button><button class="admin-button admin-button--quiet" type="button" id="cancel-guest">Cancelar</button></div>
             </form>
+            <p class="admin-note">Cada pase autoriza a una persona. El folio y su QR se generan automáticamente.</p>
             <p class="admin-note" id="guest-form-status" role="status" aria-live="polite"></p>
             <div id="new-pass-result" class="new-pass-result" hidden></div>
           </div>
@@ -91,22 +102,25 @@
             <label><span class="visually-hidden">Mesa para los invitados seleccionados</span><select id="bulk-table"><option value="">Sin asignar</option></select></label>
             <button class="admin-button admin-button--quiet" id="assign-selected" type="button">Asignar mesa</button>
             <button class="admin-button admin-button--quiet" id="print-labels" type="button">Etiquetas QR · imprimir / PDF</button>
+            <label class="label-option"><input id="label-show-name" type="checkbox" checked /> Incluir nombre</label>
+            <label class="label-option">Tamaño del QR<select id="label-qr-size"><option value="18">18 mm</option><option value="22" selected>22 mm</option><option value="26">26 mm</option></select></label>
           </div>
           <div class="admin-table-wrap"><table class="admin-table">
             <thead><tr><th><span class="visually-hidden">Seleccionar</span><input id="select-all" type="checkbox" aria-label="Seleccionar todos los resultados" /></th><th>Invitado / folio</th><th>Lugares</th><th>Mesa</th><th>Estado</th><th>Acciones</th></tr></thead>
             <tbody id="guest-rows"><tr><td colspan="6" class="table-empty">Inicia sesión para cargar el padrón.</td></tr></tbody>
           </table></div>
           <p class="admin-note" id="guest-list-status" role="status" aria-live="polite"></p>
-          <div class="csv-help"><strong>Formato CSV:</strong> columnas opcionales <code>nombre,apellido,personas,notas</code>. La primera fila debe contener esos encabezados. La importación crea un pase único por fila.</div>
+          <div class="csv-help"><strong>Formato CSV:</strong> <code>nombre</code> es obligatorio; <code>apellido</code>, <code>mesa</code>, <code>personas</code> y <code>notas</code> son opcionales. Si se omite personas, se autoriza 1. Los nombres repetidos solo se advierten: nunca se descartan automáticamente.</div>
         </section>
 
         <section class="admin-view" id="view-tables" aria-labelledby="tables-title" hidden>
           <div class="section-heading"><div><p class="admin-eyebrow">Distribución configurable</p><h2 id="tables-title">Mesas</h2></div></div>
           <form id="table-form" class="table-form admin-card">
             <label>Nombre o número<input id="table-label" maxlength="60" placeholder="Mesa 1" required /></label>
-            <label>Capacidad de personas<input id="table-capacity" type="number" min="1" max="60" value="8" required /></label>
+            <label>Capacidad de personas<input id="table-capacity" type="number" min="1" max="60" required /></label>
             <button class="admin-button admin-button--primary" type="submit">Crear mesa</button>
           </form>
+          <div class="table-toolbar"><p id="table-unassigned" class="admin-note"></p><button class="admin-button admin-button--quiet" id="export-tables" type="button">Exportar distribución CSV</button></div>
           <div id="table-list" class="table-list"></div>
           <p class="admin-note">La mesa de Zeret y Javier puede registrarse por separado con capacidad para 2. Las capacidades se pueden cambiar; el sistema impide asignar más lugares de los disponibles.</p>
         </section>
@@ -135,6 +149,6 @@
     <footer class="admin-footer"><span>Privado · JZ-inv</span><span>Los datos de invitados no forman parte de GitHub Pages.</span></footer>
 
     <script src="js/vendor/qrcode-generator.js"></script>
-    <script type="module" src="js/admin.js"></script>
+    <script type="module" src="js/admin.js?v=20261208-production-1"></script>
   </body>
 </html>

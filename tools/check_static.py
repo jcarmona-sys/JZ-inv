@@ -75,11 +75,16 @@ if registry.get("guests", [{}])[0].get("folio") != "DEMO-001":
 if not re.fullmatch(r"[A-Za-z0-9_-]{24,64}", registry.get("guests", [{}])[0].get("id", "")):
     errors.append("The demo ID does not meet the expected length and character set")
 
+csv_template = (ROOT / "data/plantilla-invitados.csv").read_text(encoding="utf-8-sig").strip().splitlines()
+if csv_template != ["nombre,apellido,mesa,personas,notas"]:
+    errors.append("The public CSV template headers are incorrect or contain sample guest data")
+
 for required in (
     "assets/optimized/tarjeta-frente.webp",
     "assets/optimized/tarjeta-reverso.webp",
     "assets/optimized/pase-impreso.webp",
     "assets/optimized/pase-demo.png",
+    "data/plantilla-invitados.csv",
     "assets/mapa.png",
     "js/vendor/qrcode-generator.js",
     "js/vendor/QR-LICENSE.md",
@@ -101,7 +106,7 @@ if public_files:
         errors.append("Print source PDFs must not be in the Pages package")
     if "index.html" not in public_files:
         errors.append("docs/ is missing its entry page")
-    for required in ("admin.html", "css/admin.css", "js/admin.js", "js/supabase-config.js", "js/vendor/qrcode-generator.js"):
+    for required in ("admin.html", "css/admin.css", "js/admin.js", "js/supabase-config.js", "js/vendor/qrcode-generator.js", "data/plantilla-invitados.csv"):
         if required not in public_files:
             errors.append(f"docs/ is missing {required}")
 
@@ -110,6 +115,28 @@ if any("SUPABASE_SERVICE_ROLE_KEY" in path.read_text(encoding="utf-8") for path 
     errors.append("A service-role key name must not appear in browser source")
 if "GUEST_TOKEN_ENCRYPTION_KEY" in "\n".join(path.read_text(encoding="utf-8") for path in browser_sources):
     errors.append("The guest token encryption secret must not appear in browser source")
+
+public_config = (ROOT / "js/supabase-config.js").read_text(encoding="utf-8")
+if "SUPABASE_URL = 'https://" not in public_config or ".supabase.co" not in public_config:
+    errors.append("The public Supabase project URL is not configured")
+if "export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_" not in public_config:
+    errors.append("The public Supabase publishable key is not configured")
+if "service_role" in public_config.lower() or "SUPABASE_SERVICE_ROLE_KEY" in public_config:
+    errors.append("A service-role credential must not appear in the public configuration")
+
+map_qr = (ROOT / "index.html").read_text(encoding="utf-8")
+main_css = (ROOT / "css/style.css").read_text(encoding="utf-8")
+if 'class="map-qr"' not in map_qr or ".map-qr img" not in main_css or "aspect-ratio: 1 / 1" not in main_css:
+    errors.append("The location QR must have a fixed square aspect ratio")
+if 'color-scheme: only light' not in main_css:
+    errors.append("The invitation must opt out of automatic dark color transformations where supported")
+
+if public_files:
+    for relative in ("index.html", "admin.html", "css/style.css", "css/responsive.css", "css/admin.css", "js/app.js", "js/admin.js", "js/invitations.js", "js/supabase-config.js"):
+        source = ROOT / relative
+        packaged = ROOT / "docs" / relative
+        if packaged.is_file() and source.read_bytes() != packaged.read_bytes():
+            errors.append(f"Pages artifact is stale; rebuild docs/{relative}")
 
 migration = (ROOT / "supabase/migrations/20261208000000_invitation_admin.sql").read_text(encoding="utf-8").lower()
 for table in ("admin_users", "event_tables", "guests", "attendance"):

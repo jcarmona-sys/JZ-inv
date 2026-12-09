@@ -1,8 +1,9 @@
-import { INVITATION_BASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabaseConfigured } from './supabase-config.js'
+import { INVITATION_BASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, supabaseConfigured } from './supabase-config.js?v=20261208-phase2'
 
 const $ = (id) => document.getElementById(id)
 const state = { session: null, guests: [], tables: [], selected: new Set(), camera: null, scanTimer: 0, detector: null }
 const API_ROOT = SUPABASE_URL.replace(/\/+$/, '')
+let pendingCsvRows = []
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
@@ -16,9 +17,39 @@ function setStatus(id, message, kind = '') {
 }
 
 async function requestJson(url, options = {}) {
-  const response = await fetch(url, options)
-  const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.error || data.message || `Solicitud fallida (${response.status}).`)
+  let response
+  try { response = await fetch(url, options) }
+  catch (error) {
+    const endpoint = new URL(url).pathname.startsWith('/functions/') ? 'servicio administrativo' : 'Supabase Auth'
+    console.warn('[JZ-inv network failure]', { endpoint, name: error instanceof Error ? error.name : 'Error' })
+    throw new Error(`No se pudo conectar con el ${endpoint}. Revisa la conexión y las políticas del navegador.`)
+  }
+  const contentType = response.headers.get('content-type') ?? ''
+  const data = contentType.includes('json') ? await response.json().catch(() => null) : null
+  if (!response.ok) {
+    const code = String(data?.error_code ?? data?.error?.code ?? data?.code ?? '').toLowerCase()
+    const serverMessage = [data?.message, data?.msg, data?.error_description, data?.error?.message]
+      .find((value) => typeof value === 'string')?.toLowerCase() ?? ''
+    console.warn('[JZ-inv API]', { status: response.status, code: code || undefined, json: !!data })
+    if (code === 'email_not_confirmed' || serverMessage.includes('email not confirmed')) {
+      throw new Error('El correo de la cuenta aún no está confirmado en Supabase Auth.')
+    }
+    if (code === 'invalid_credentials' || code === 'invalid_grant' || serverMessage.includes('invalid login credentials')) {
+      throw new Error('Supabase rechazó el acceso. Verifica el correo y la contraseña de la cuenta de Auth.')
+    }
+    if (code.includes('rate_limit') || response.status === 429) {
+      throw new Error('Se realizaron varios intentos. Espera un momento antes de volver a iniciar sesión.')
+    }
+    if (code === 'user_banned' || code === 'user_locked') {
+      throw new Error('La cuenta tiene el acceso temporalmente bloqueado. Revisa su estado en Supabase Auth.')
+    }
+    if (response.status === 400 && code) throw new Error(`Supabase rechazó la solicitud (${code}). Revisa la configuración de la cuenta.`)
+    if (response.status === 401) throw new Error('La sesión no fue aceptada. Vuelve a iniciar sesión.')
+    if (response.status === 403) throw new Error('La cuenta inició sesión, pero no tiene permiso administrativo activo.')
+    if (typeof data?.error === 'string' && data.error.length <= 220) throw new Error(data.error)
+    throw new Error(`Supabase no pudo completar la solicitud (${response.status}). Revisa el estado de Auth y vuelve a intentar.`)
+  }
+  if (!data || typeof data !== 'object') throw new Error('Supabase respondió en un formato inesperado. Inténtalo de nuevo.')
   return data
 }
 
@@ -50,7 +81,6 @@ async function signIn(email, password) {
     body: JSON.stringify({ email, password }),
   })
   state.session = { accessToken: data.access_token, refreshToken: data.refresh_token, expiresAt: Date.now() + data.expires_in * 1000 }
-  await loadData()
 }
 
 async function signOut() {
@@ -114,16 +144,27 @@ async function loadData() {
 }
 
 function renderTableOptions(selected = '') {
+  const currentFilter = $('guest-table-filter').value
   const options = ['<option value="">Sin asignar</option>', ...state.tables.map((table) =>
     `<option value="${escapeHtml(table.id)}" ${table.id === selected ? 'selected' : ''}>${escapeHtml(table.label)}</option>`)]
   $('guest-table').innerHTML = options.join('')
   $('bulk-table').innerHTML = options.join('')
+  const filterOptions = ['<option value="">Todas las mesas</option>', '<option value="__unassigned">Sin mesa</option>', ...state.tables.map((table) =>
+    `<option value="${escapeHtml(table.id)}">${escapeHtml(table.label)}</option>`)]
+  $('guest-table-filter').innerHTML = filterOptions.join('')
+  $('guest-table-filter').value = state.tables.some((table) => table.id === currentFilter) ? currentFilter : ''
 }
 
 function renderStats() {
   const active = state.guests.filter((guest) => guest.status === 'active')
+  const assigned = active.filter((guest) => Boolean(guest.table_id))
+  const usedByTable = new Map(state.tables.map((table) => [table.id, active
+    .filter((guest) => guest.table_id === table.id)
+    .reduce((sum, guest) => sum + guest.party_size, 0)]))
   $('stat-active').textContent = String(active.length)
   $('stat-seats').textContent = String(active.reduce((sum, guest) => sum + guest.party_size, 0))
+  $('stat-assigned').textContent = String(assigned.length)
+  $('stat-capacity-free').textContent = String(state.tables.reduce((sum, table) => sum + Math.max(0, table.capacity - usedByTable.get(table.id)), 0))
   $('stat-arrived').textContent = String(state.guests.filter((guest) => guest.attendance?.length).length)
   $('stat-unassigned').textContent = String(active.filter((guest) => !guest.table_id).length)
 }
@@ -147,9 +188,24 @@ function rowHtml(guest) {
     </div></td></tr>`
 }
 
-function renderGuests() {
+function filteredGuests() {
   const query = $('guest-search').value.trim().toLocaleLowerCase('es-MX')
-  const guests = state.guests.filter((guest) => `${fullName(guest)} ${guest.folio}`.toLocaleLowerCase('es-MX').includes(query))
+  const tableFilter = $('guest-table-filter').value
+  const statusFilter = $('guest-status-filter').value
+  return state.guests.filter((guest) => {
+    const attendance = Array.isArray(guest.attendance) ? guest.attendance.length > 0 : Boolean(guest.attendance)
+    const searchMatch = `${fullName(guest)} ${guest.folio}`.toLocaleLowerCase('es-MX').includes(query)
+    const tableMatch = tableFilter === '__unassigned' ? !guest.table_id : !tableFilter || guest.table_id === tableFilter
+    const statusMatch = !statusFilter || (statusFilter === 'revoked' ? guest.status === 'revoked'
+      : statusFilter === 'attended' ? guest.status === 'active' && attendance
+        : statusFilter === 'pending' ? guest.status === 'active' && !attendance
+          : guest.status === statusFilter)
+    return searchMatch && tableMatch && statusMatch
+  })
+}
+
+function renderGuests() {
+  const guests = filteredGuests()
   $('guest-rows').innerHTML = guests.length
     ? guests.map(rowHtml).join('')
     : '<tr><td colspan="6" class="table-empty">No hay invitados que coincidan.</td></tr>'
@@ -160,18 +216,22 @@ function renderGuests() {
 }
 
 function renderTables() {
+  const active = state.guests.filter((guest) => guest.status === 'active')
+  const unassigned = active.filter((guest) => !guest.table_id).length
+  $('table-unassigned').innerHTML = `${unassigned} pases activos sin mesa. <a class="text-button" href="#guests">Asignar desde invitados</a>`
   $('table-list').innerHTML = state.tables.map((table) => {
-    const assigned = state.guests.filter((guest) => guest.status === 'active' && guest.table_id === table.id)
+    const assigned = active.filter((guest) => guest.table_id === table.id)
     const seats = assigned.reduce((sum, guest) => sum + guest.party_size, 0)
+    const checkedIn = assigned.filter((guest) => Boolean(Array.isArray(guest.attendance) ? guest.attendance.length : guest.attendance)).length
     return `<article class="table-item" data-table-id="${escapeHtml(table.id)}">
-      <h3>${escapeHtml(table.label)}</h3><p>${seats} de ${table.capacity} lugares asignados · ${assigned.length} pases</p>
+      <h3>${escapeHtml(table.label)}</h3><p>${seats} de ${table.capacity} lugares · ${assigned.length} pases · ${checkedIn} ingresaron</p>
       <div class="row-actions"><button type="button" data-table-action="edit">Editar capacidad</button><button type="button" data-table-action="delete">Eliminar mesa</button></div>
       <div class="table-inline-edit" hidden><label>Nombre<input data-table-label value="${escapeHtml(table.label)}" maxlength="60" /></label><label>Capacidad<input data-table-capacity type="number" min="1" max="60" value="${escapeHtml(table.capacity)}" /></label><button class="admin-button admin-button--primary" type="button" data-table-action="save">Guardar</button><button class="admin-button admin-button--quiet" type="button" data-table-action="cancel">Cancelar</button></div>
     </article>`
   }).join('') || '<p class="table-empty">Aún no hay mesas. Crea la primera arriba.</p>'
 }
 
-function renderAll() { renderGuests(); renderTables(); renderTableOptions() }
+function renderAll() { renderTableOptions(); renderGuests(); renderTables() }
 
 function navigate(view, updateHash = true) {
   const allowed = ['overview', 'guests', 'tables', 'scanner']
@@ -188,7 +248,6 @@ function navigate(view, updateHash = true) {
 function resetGuestForm() {
   $('guest-form').reset()
   $('guest-id').value = ''
-  $('guest-party-size').value = '1'
   $('guest-form-title').textContent = 'Nuevo invitado'
   $('save-guest').textContent = 'Crear pase'
   $('guest-form-card').hidden = true
@@ -204,8 +263,6 @@ function showGuestForm(guest = null) {
   $('guest-id').value = guest?.id ?? ''
   $('guest-first-name').value = guest?.first_name ?? ''
   $('guest-last-name').value = guest?.last_name ?? ''
-  $('guest-party-size').value = String(guest?.party_size ?? 1)
-  $('guest-notes').value = guest?.notes ?? ''
   renderTableOptions(guest?.table_id ?? '')
   $('guest-form-card').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
   $('guest-first-name').focus({ preventScroll: true })
@@ -215,13 +272,13 @@ function showNewPassResult(guest, link) {
   const result = $('new-pass-result')
   if (!result) return
   const safeLink = escapeHtml(link)
-  result.innerHTML = `<p><strong>Pase creado · ${escapeHtml(guest.folio)}</strong></p><label>Enlace personal<input readonly value="${safeLink}" /></label><div class="row-actions"><button type="button" data-pass-action="copy">Copiar enlace</button><button type="button" data-pass-action="qr">Descargar QR SVG</button><button type="button" data-pass-action="print">Imprimir pase</button></div>`
+  result.innerHTML = `<p><strong>Pase creado · ${escapeHtml(guest.folio)}</strong></p><label>Enlace personal<input readonly value="${safeLink}" /></label><div class="row-actions"><button type="button" data-pass-action="copy">Copiar enlace</button><button type="button" data-pass-action="qr">Descargar QR SVG</button><button type="button" data-pass-action="label">Imprimir etiqueta</button><button type="button" data-pass-action="edit">Editar invitado</button><button type="button" data-pass-action="print">Imprimir pase</button></div>`
   result.dataset.guestId = guest.id
   result.hidden = false
   result.dataset.link = link
 }
 
-function parseCsv(text) {
+function parseCsvRows(text) {
   const rows = []
   let row = [], value = '', quoted = false
   const input = text.replace(/^\uFEFF/, '')
@@ -235,17 +292,92 @@ function parseCsv(text) {
       row.push(value.trim()); if (row.some(Boolean)) rows.push(row); row = []; value = ''
     } else value += char
   }
+  if (quoted) throw new Error('Hay comillas sin cerrar en el CSV.')
   row.push(value.trim()); if (row.some(Boolean)) rows.push(row)
   if (!rows.length) return []
-  const headers = rows.shift().map((header) => header.toLocaleLowerCase('es-MX').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))
-  const nameIndex = headers.indexOf('nombre')
-  if (nameIndex < 0) throw new Error('El CSV debe incluir una columna nombre.')
-  return rows.map((values) => ({
-    firstName: values[nameIndex] ?? '',
-    lastName: values[headers.indexOf('apellido')] ?? '',
-    partySize: Number(values[headers.indexOf('personas')] || 1),
-    notes: values[headers.indexOf('notas')] ?? '',
-  })).filter((guest) => guest.firstName)
+  const normalize = (header) => header.toLocaleLowerCase('es-MX').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[ -]+/g, '_')
+  const headers = rows.shift().map(normalize)
+  if (new Set(headers).size !== headers.length) throw new Error('La fila 1 contiene encabezados repetidos.')
+  const indexOf = (...names) => headers.findIndex((header) => names.includes(header))
+  const columns = {
+    firstName: indexOf('nombre', 'first_name'),
+    lastName: indexOf('apellido', 'apellidos', 'last_name'),
+    table: indexOf('mesa', 'table'),
+    partySize: indexOf('personas', 'party_size', 'lugares'),
+    notes: indexOf('notas', 'notes'),
+  }
+  if (columns.firstName < 0) throw new Error('El CSV debe incluir una columna nombre.')
+  return rows.map((values, index) => {
+    const get = (column) => column < 0 ? '' : String(values[column] ?? '').trim()
+    const guest = {
+      rowNumber: index + 2,
+      firstName: get(columns.firstName),
+      lastName: get(columns.lastName),
+      tableLabel: get(columns.table),
+      partySize: get(columns.partySize) ? Number(get(columns.partySize)) : 1,
+      notes: get(columns.notes),
+      errors: [],
+      warnings: [],
+    }
+    if (!guest.firstName) guest.errors.push('Falta el nombre.')
+    if (guest.firstName.length > 100) guest.errors.push('El nombre supera 100 caracteres.')
+    if (guest.lastName.length > 100) guest.errors.push('El apellido supera 100 caracteres.')
+    if (!Number.isInteger(guest.partySize) || guest.partySize < 1 || guest.partySize > 20) guest.errors.push('Personas debe ser un entero de 1 a 20.')
+    if (guest.notes.length > 500) guest.errors.push('Las notas superan 500 caracteres.')
+    return guest
+  }).filter((guest) => guest.firstName || guest.lastName || guest.tableLabel || guest.notes || guest.rowNumber)
+}
+
+function normalizePersonName(value) {
+  return String(value ?? '').trim().toLocaleLowerCase('es-MX').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ')
+}
+
+function checkCsvRows(rows) {
+  const existing = new Set(state.guests.map((guest) => `${normalizePersonName(guest.first_name)}|${normalizePersonName(guest.last_name)}`))
+  const imported = new Map()
+  const byLabel = new Map(state.tables.map((table) => [normalizePersonName(table.label), table]))
+  for (const row of rows) {
+    const key = `${normalizePersonName(row.firstName)}|${normalizePersonName(row.lastName)}`
+    if (row.firstName && (existing.has(key) || imported.has(key))) {
+      row.warnings.push('Posible nombre repetido; revisa antes de continuar. No se descartará automáticamente.')
+    }
+    if (row.firstName) imported.set(key, row.rowNumber)
+    row.tableId = null
+    if (row.tableLabel) {
+      const table = byLabel.get(normalizePersonName(row.tableLabel))
+      if (table) row.tableId = table.id
+      else row.errors.push(`No existe la mesa «${row.tableLabel}».`)
+    }
+  }
+  return rows
+}
+
+function renderCsvPreview(rows) {
+  pendingCsvRows = rows
+  const preview = $('csv-preview')
+  const body = $('csv-preview-rows')
+  body.replaceChildren()
+  for (const item of rows) {
+    const tr = document.createElement('tr')
+    const result = [...item.errors, ...item.warnings]
+    const cells = [item.rowNumber, item.firstName || '—', item.lastName || '—', item.tableLabel || 'Sin asignar', item.partySize, result.length ? result.join(' ') : 'Lista para importar']
+    cells.forEach((text, index) => {
+      const td = document.createElement('td')
+      td.textContent = String(text)
+      if (index === cells.length - 1) td.dataset.kind = item.errors.length ? 'error' : item.warnings.length ? 'warning' : 'ok'
+      tr.append(td)
+    })
+    body.append(tr)
+  }
+  const valid = rows.filter((row) => row.errors.length === 0).length
+  const invalid = rows.length - valid
+  const warnings = rows.filter((row) => row.warnings.length).length
+  $('csv-preview-summary').textContent = `${rows.length} filas: ${valid} válidas, ${invalid} con errores, ${warnings} posibles duplicados. Los nombres repetidos no se omiten automáticamente.`
+  const button = $('confirm-csv-import')
+  button.textContent = `Importar ${valid} filas válidas`
+  button.disabled = valid === 0
+  preview.hidden = false
+  preview.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
 }
 
 function csvEscape(value) { return `"${String(value ?? '').replaceAll('"', '""')}"` }
@@ -260,6 +392,19 @@ function exportCsv() {
   const csv = '\uFEFF' + rows.map((row) => row.map(csvEscape).join(',')).join('\r\n')
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a'); a.href = url; a.download = 'JZ-invitados.csv'; a.click(); URL.revokeObjectURL(url)
+}
+
+function exportTableDistribution() {
+  const rows = [['folio', 'nombre', 'apellido', 'mesa', 'capacidad_mesa', 'personas', 'asistencia', 'ingreso']]
+  for (const guest of state.guests) {
+    const table = state.tables.find((item) => item.id === guest.table_id)
+    const attendance = Array.isArray(guest.attendance) ? guest.attendance[0] : guest.attendance
+    rows.push([guest.folio, guest.first_name, guest.last_name, table?.label ?? 'Sin mesa', table?.capacity ?? '', guest.party_size,
+      attendance ? 'ingresó' : 'pendiente', attendance?.checked_in_at ?? ''])
+  }
+  const csv = '\uFEFF' + rows.map((row) => row.map(csvEscape).join(',')).join('\r\n')
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a'); a.href = url; a.download = 'JZ-distribucion-mesas.csv'; a.click(); URL.revokeObjectURL(url)
 }
 
 function escapePrint(value) { return escapeHtml(value).replaceAll('`', '&#96;') }
@@ -282,15 +427,24 @@ async function printPass(guest, win = window.open('', '_blank')) {
   })
 }
 
-async function printLabels(guests, win = window.open('', '_blank')) {
+async function printLabels(guests, win = window.open('', '_blank'), { includeName = false, qrSize = 22 } = {}) {
+  if (!guests.length) throw new Error('Selecciona al menos un pase para imprimir etiquetas.')
   if (!win) throw new Error('Permite ventanas emergentes para imprimir las etiquetas.')
+  const safeQrSize = [18, 22, 26].includes(Number(qrSize)) ? Number(qrSize) : 22
+  const cellSize = safeQrSize + (includeName ? 12 : 7)
+  const columns = Math.min(6, Math.floor(192 / (cellSize + 2)))
+  const rowsPerPage = Math.floor(248 / (cellSize + 1))
+  const columnGap = 2
+  const rowGap = 1
   setStatus('guest-list-status', 'Preparando QR de etiquetas…')
   const labels = await Promise.all(guests.map(async (guest) => ({ guest, link: await getLink(guest) })))
-  const body = `<main class="sheet">${labels.map(({ guest, link }) => `<article class="label"><img src="${svgData(qrSvg(link))}" alt="Código QR ${escapePrint(guest.folio)}"><strong>${escapePrint(guest.folio)}</strong></article>`).join('')}</main>`
+  const perPage = columns * rowsPerPage
+  const pages = Array.from({ length: Math.ceil(labels.length / perPage) }, (_, page) => labels.slice(page * perPage, page * perPage + perPage))
+  const body = `<main>${pages.map((items, page) => `<section class="sheet" aria-label="Hoja ${page + 1}">${items.map(({ guest, link }) => `<article class="label${includeName ? ' label--named' : ''}"><img src="${svgData(qrSvg(link))}" alt="Código QR ${escapePrint(guest.folio)}"><strong>${escapePrint(guest.folio)}</strong>${includeName ? `<span>${escapePrint(fullName(guest))}</span>` : ''}</article>`).join('')}</section>`).join('')}</main>`
   writePrintWindow(win, {
     title: 'Etiquetas QR · Zeret y Javier',
     body,
-    styles: `*{box-sizing:border-box}body{margin:0;color:#111;font:10pt Arial,sans-serif}.sheet{display:grid;grid-template-columns:repeat(4,36mm);grid-auto-rows:42mm;gap:4mm;justify-content:center;align-content:start}.label{display:grid;place-content:center;justify-items:center;gap:1mm;width:36mm;height:42mm;border:.2mm dashed #888;break-inside:avoid}.label img{width:25mm;height:25mm;image-rendering:pixelated}.label strong{font:700 8pt Arial,sans-serif;letter-spacing:.03em}@page{size:letter;margin:18mm 20mm}@media screen{body{padding:20px;background:#eee}.sheet{min-height:243mm;width:176mm;margin:auto;padding:8.5mm 10mm;background:white;box-shadow:0 3px 20px #0002}}`,
+    styles: `*{box-sizing:border-box}body{margin:0;color:#111;font:10pt Arial,sans-serif}.sheet{display:grid;grid-template-columns:repeat(${columns},${cellSize}mm);grid-auto-rows:${cellSize}mm;column-gap:${columnGap}mm;row-gap:${rowGap}mm;justify-content:center;align-content:start;break-after:page;page-break-after:always}.sheet:last-child{break-after:auto;page-break-after:auto}.label{display:grid;grid-template-rows:${includeName ? `${safeQrSize}mm 4mm 1fr` : `${safeQrSize}mm 5mm`};gap:.2mm;justify-items:center;align-items:center;width:${cellSize}mm;height:${cellSize}mm;border:.2mm dashed #888;break-inside:avoid;overflow:hidden;background:#fff}.label img{display:block;width:${safeQrSize}mm;height:${safeQrSize}mm;margin:auto;image-rendering:pixelated}.label strong{align-self:center;max-width:100%;overflow:hidden;font:700 6pt/5mm Arial,sans-serif;letter-spacing:.02em;white-space:nowrap}.label--named span{align-self:start;max-width:100%;overflow:hidden;font:5pt/1.1 Arial,sans-serif;text-align:center;text-overflow:ellipsis;white-space:nowrap}@page{size:letter;margin:16mm 10mm}@media screen{body{padding:20px;background:#eee}.sheet{min-height:247mm;width:190mm;margin:0 auto 20px;padding:0;background:white;box-shadow:0 3px 20px #0002}}`,
   })
   setStatus('guest-list-status', `${labels.length} etiquetas listas. Elige “Guardar como PDF” o una impresora en el diálogo.`)
 }
@@ -401,22 +555,41 @@ function bindEvents() {
     event.preventDefault()
     setStatus('login-status', 'Validando acceso…')
     const submit = $('login-form').querySelector('button[type="submit"]'); submit.disabled = true
-    try { await signIn($('login-email').value.trim(), $('login-password').value); $('login-password').value = '' }
+    try {
+      await signIn($('login-email').value.trim(), $('login-password').value)
+      $('login-password').value = ''
+      $('login-form').hidden = true
+      $('retry-load-data').hidden = false
+      setStatus('login-status', 'Sesión validada. Cargando permisos y datos privados…')
+      try { await loadData() }
+      catch (error) { setStatus('login-status', `La autenticación fue correcta, pero no se cargó el panel: ${error.message}`, 'error') }
+    }
     catch (error) { setStatus('login-status', error.message, 'error') }
     finally { submit.disabled = false }
+  })
+
+  $('retry-load-data').addEventListener('click', async () => {
+    const retry = $('retry-load-data'); retry.disabled = true
+    setStatus('login-status', 'Reintentando cargar el panel…')
+    try { await loadData() }
+    catch (error) { setStatus('login-status', `La sesión es válida, pero no se cargaron los datos: ${error.message}`, 'error') }
+    finally { retry.disabled = false }
   })
 
   $('sign-out').addEventListener('click', signOut)
   document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => navigate(button.dataset.view)))
   document.querySelectorAll('[data-go-view]').forEach((button) => button.addEventListener('click', () => navigate(button.dataset.goView)))
   $('guest-search').addEventListener('input', renderGuests)
+  $('guest-table-filter').addEventListener('change', renderGuests)
+  $('guest-status-filter').addEventListener('change', renderGuests)
   $('new-guest').addEventListener('click', () => showGuestForm())
   $('close-guest-form').addEventListener('click', resetGuestForm)
   $('cancel-guest').addEventListener('click', resetGuestForm)
   $('guest-form').addEventListener('submit', async (event) => {
     event.preventDefault()
     const id = $('guest-id').value
-    const formData = { firstName: $('guest-first-name').value, lastName: $('guest-last-name').value, partySize: Number($('guest-party-size').value), notes: $('guest-notes').value, tableId: $('guest-table').value || null }
+    const current = id ? state.guests.find((guest) => guest.id === id) : null
+    const formData = { firstName: $('guest-first-name').value, lastName: $('guest-last-name').value, partySize: current?.party_size ?? 1, notes: current?.notes ?? null, tableId: $('guest-table').value || null }
     $('save-guest').disabled = true
     try {
       if (id) {
@@ -440,8 +613,7 @@ function bindEvents() {
     renderGuests()
   })
   $('select-all').addEventListener('change', () => {
-    const query = $('guest-search').value.trim().toLocaleLowerCase('es-MX')
-    for (const guest of state.guests.filter((g) => `${fullName(g)} ${g.folio}`.toLocaleLowerCase('es-MX').includes(query))) {
+    for (const guest of filteredGuests()) {
       if ($('select-all').checked) state.selected.add(guest.id); else state.selected.delete(guest.id)
     }
     renderGuests()
@@ -470,24 +642,67 @@ function bindEvents() {
     try {
       if (action === 'copy') await navigator.clipboard.writeText(link)
       if (action === 'qr' && guest) downloadSvg(qrSvg(link), guest.folio)
+      if (action === 'label' && guest) await printLabels([guest])
+      if (action === 'edit' && guest) showGuestForm(guest)
       if (action === 'print' && guest) await printPass(guest)
     } catch (error) { setStatus('guest-form-status', error.message, 'error') }
   })
 
   $('export-csv').addEventListener('click', exportCsv)
+  $('export-tables').addEventListener('click', exportTableDistribution)
   $('csv-input').addEventListener('change', async (event) => {
     const file = event.target.files?.[0]
     if (!file) return
     try {
-      const guests = parseCsv(await file.text())
-      if (!guests.length) throw new Error('El CSV no contiene filas con nombre.')
-      if (!window.confirm(`Se crearán ${guests.length} pases nuevos. ¿Deseas continuar?`)) return
-      let created = 0
-      for (const guest of guests) { await functionCall('manage-invitations', { action: 'create_guest', ...guest }); created += 1 }
-      await loadData()
-      setStatus('guest-list-status', `Importación completada: ${created} pases nuevos.`)
-    } catch (error) { setStatus('guest-list-status', `Importación detenida: ${error.message}`, 'error') }
-    finally { event.target.value = '' }
+      const rows = checkCsvRows(parseCsvRows(await file.text()))
+      if (!rows.length) throw new Error('El CSV no contiene filas para revisar.')
+      renderCsvPreview(rows)
+      setStatus('guest-list-status', `Vista previa lista: ${rows.length} filas. Nada se ha guardado todavía.`)
+    } catch (error) {
+      setStatus('guest-list-status', `No se pudo revisar el CSV: ${error.message}`, 'error')
+      $('csv-preview').hidden = true
+    }
+  })
+
+  $('cancel-csv-import').addEventListener('click', () => {
+    pendingCsvRows = []
+    $('csv-preview').hidden = true
+    $('csv-input').value = ''
+    setStatus('guest-list-status', 'Importación cancelada. No se guardaron filas.')
+  })
+
+  $('confirm-csv-import').addEventListener('click', async (event) => {
+    const button = event.currentTarget
+    const validRows = pendingCsvRows.filter((row) => row.errors.length === 0)
+    if (!validRows.length) return
+    const skipped = pendingCsvRows.length - validRows.length
+    const duplicateWarnings = validRows.filter((row) => row.warnings.length > 0).length
+    const confirmation = `Se crearán ${validRows.length} pases nuevos con 1 persona por defecto. ${skipped ? `${skipped} filas con errores se omitirán. ` : ''}${duplicateWarnings ? `${duplicateWarnings} filas tienen nombres posiblemente repetidos; se conservarán como filas distintas. ` : ''}¿Confirmas guardar?`
+    if (!window.confirm(confirmation)) return
+    button.disabled = true
+    $('cancel-csv-import').disabled = true
+    let created = 0
+    let failed = 0
+    for (const row of validRows) {
+      const resultCell = $('csv-preview-rows').querySelectorAll('tr')[pendingCsvRows.indexOf(row)]?.lastElementChild
+      try {
+        await functionCall('manage-invitations', {
+          action: 'create_guest', firstName: row.firstName, lastName: row.lastName,
+          partySize: row.partySize, notes: row.notes, tableId: row.tableId,
+        })
+        created += 1
+        if (resultCell) { resultCell.textContent = 'Pase creado'; resultCell.dataset.kind = 'ok' }
+      } catch (error) {
+        failed += 1
+        if (resultCell) { resultCell.textContent = `No se creó: ${error.message}`; resultCell.dataset.kind = 'error' }
+      }
+    }
+    try { await loadData() }
+    catch (error) { setStatus('guest-list-status', `Se crearon ${created}; fallaron ${failed}. No se pudo actualizar la lista: ${error.message}`, 'error') }
+    if (!failed) setStatus('guest-list-status', `Importación completada: ${created} pases nuevos.${skipped ? ` ${skipped} filas con errores se omitieron.` : ''}`)
+    else setStatus('guest-list-status', `Importación parcial: ${created} pases nuevos y ${failed} errores. Revisa el resultado de cada fila.`, 'error')
+    button.disabled = true
+    $('cancel-csv-import').disabled = false
   })
 
   $('assign-selected').addEventListener('click', async () => {
@@ -500,14 +715,15 @@ function bindEvents() {
   })
   $('print-labels').addEventListener('click', async () => {
     const selectedGuests = state.guests.filter((guest) => state.selected.has(guest.id))
-    try { await printLabels(selectedGuests) } catch (error) { setStatus('guest-list-status', error.message, 'error') }
+    const options = { includeName: $('label-show-name').checked, qrSize: Number($('label-qr-size').value) }
+    try { await printLabels(selectedGuests, undefined, options) } catch (error) { setStatus('guest-list-status', error.message, 'error') }
   })
 
   $('table-form').addEventListener('submit', async (event) => {
     event.preventDefault()
     try {
       await functionCall('manage-invitations', { action: 'create_table', label: $('table-label').value, capacity: Number($('table-capacity').value) })
-      $('table-form').reset(); $('table-capacity').value = '8'
+      $('table-form').reset()
       await loadData(); setStatus('guest-list-status', 'Mesa creada.')
     } catch (error) { window.alert(error.message) }
   })

@@ -11,6 +11,7 @@ FILES = [
     "admin.html",
     "data/event.json",
     "data/guests.example.json",
+    "data/plantilla-invitados.csv",
     "calendar/boda.ics",
     "assets/mapa.png",
     "assets/optimized/tarjeta-frente.webp",

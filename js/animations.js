@@ -4,6 +4,11 @@ export function initializeCard() {
   const status = document.getElementById('card-face-status')
   const front = document.querySelector('.invitation-card__face--front')
   const back = document.querySelector('.invitation-card__face--back')
+  const zoomButton = document.getElementById('zoom-invitation')
+  const dialog = document.getElementById('card-dialog')
+  const dialogImage = document.getElementById('card-dialog-image')
+  const dialogTitle = document.getElementById('card-dialog-title')
+  const closeDialog = document.getElementById('close-card-dialog')
   if (!card || !button || !status || !front || !back) return
 
   const showReverse = (reverse) => {
@@ -13,9 +18,28 @@ export function initializeCard() {
     status.textContent = reverse ? 'Reverso' : 'Frente'
     front.setAttribute('aria-hidden', String(reverse))
     back.setAttribute('aria-hidden', String(!reverse))
+    if (dialogImage && dialogTitle) {
+      const face = reverse ? back : front
+      const image = face.querySelector('img')
+      if (image) {
+        dialogImage.src = image.src
+        dialogImage.alt = image.alt
+      }
+      dialogTitle.textContent = `Invitación · ${reverse ? 'Reverso' : 'Frente'}`
+    }
   }
 
   button.addEventListener('click', () => showReverse(!card.classList.contains('is-flipped')))
+  zoomButton?.addEventListener('click', () => {
+    if (!dialog || typeof dialog.showModal !== 'function') return
+    showReverse(card.classList.contains('is-flipped'))
+    dialog.showModal()
+    closeDialog?.focus({ preventScroll: true })
+  })
+  closeDialog?.addEventListener('click', () => dialog?.close())
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close()
+  })
 }
 
 export function initializeAnimations() {

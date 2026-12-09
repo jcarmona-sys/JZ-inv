@@ -18,6 +18,7 @@ supabase/functions/.env
 .env.*
 !.env.example
 node_modules/
+supabase/.temp/
 
 # Python inspection/preparation artifacts
 __pycache__/

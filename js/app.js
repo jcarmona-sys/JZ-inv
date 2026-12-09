@@ -1,6 +1,6 @@
-import { initializeAnimations, initializeCard } from './animations.js'
+import { initializeAnimations, initializeCard } from './animations.js?v=20261209-card-dialog'
 import { initializeCountdown } from './countdown.js'
-import { initializeInvitations } from './invitations.js'
+import { initializeInvitations } from './invitations.js?v=20261209-pass-states'
 
 const byId = (id) => document.getElementById(id)
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -79,13 +79,19 @@ async function loadEvent() {
     byId('footer-groom').textContent = groomFirst
     document.querySelectorAll('[data-event-bride]').forEach((node) => { node.textContent = event.bride })
     document.querySelectorAll('[data-event-groom]').forEach((node) => { node.textContent = event.groom })
-    document.querySelectorAll('[data-event-phrase]').forEach((node) => { node.textContent = `«${event.phrase}»` })
+    document.querySelectorAll('[data-event-phrase]').forEach((node) => {
+      node.textContent = `«${event.phrase.replace(/[.!?]+$/, '')}».`
+    })
     document.querySelectorAll('[data-event-date]').forEach((node) => { node.textContent = event.dateLabel })
     document.querySelectorAll('[data-event-time]').forEach((node) => { node.textContent = event.timeLabel })
     document.querySelectorAll('[data-event-venue]').forEach((node) => { node.textContent = event.venue })
     document.querySelectorAll('[data-event-address]').forEach((node) => { node.textContent = event.address })
     const mapsLink = byId('maps-link')
     if (mapsLink) mapsLink.href = event.mapsUrl
+    document.getElementById('guest-date')?.replaceChildren(document.createTextNode(event.dateLabel))
+    document.getElementById('guest-time')?.replaceChildren(document.createTextNode(event.timeLabel))
+    document.getElementById('guest-venue')?.replaceChildren(document.createTextNode(event.venue))
+    document.getElementById('guest-address')?.replaceChildren(document.createTextNode(event.address))
     const calendarLink = byId('calendar-link')
     if (calendarLink) calendarLink.href = new URL('calendar/boda.ics', document.baseURI).href
     const countdownMessage = byId('countdown-message')

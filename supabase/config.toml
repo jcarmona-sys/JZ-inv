@@ -1,5 +1,29 @@
 project_id = "jz-invitation"
 
+[auth]
+enable_signup = false
+site_url = "https://jcarmona-sys.github.io/JZ-inv/"
+additional_redirect_urls = []
+
+[auth.email]
+enable_confirmations = true
+max_frequency = "1m"
+otp_length = 8
+
+[auth.sms]
+enable_confirmations = true
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+[storage.vector]
+enabled = false
+
 [functions.invite-lookup]
 verify_jwt = false
 
