@@ -12,6 +12,11 @@ base = parser.parse_args().base_url.rstrip("/") + "/"
 paths = [
     "",
     "admin.html",
+    "n/",
+    "n/index.html",
+    "n/style.css",
+    "n/app.js",
+    "n/gate.mjs",
     "css/style.css",
     "css/tokens.css",
     "css/animations.css",

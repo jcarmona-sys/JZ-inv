@@ -9,6 +9,10 @@ PUBLISH = ROOT / "docs"
 FILES = [
     "index.html",
     "admin.html",
+    "n/index.html",
+    "n/style.css",
+    "n/app.js",
+    "n/gate.mjs",
     "data/event.json",
     "data/guests.example.json",
     "data/plantilla-invitados.csv",

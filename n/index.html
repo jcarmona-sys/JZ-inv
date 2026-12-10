@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="color-scheme" content="light" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://nabwuvcjsddpnougszht.supabase.co; frame-src https://open.spotify.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>JZ · Acceso reservado</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+    <main id="main" class="n-app" aria-busy="true">
+      <section class="gate" id="gate" aria-labelledby="gate-title">
+        <div class="gate__frame" aria-hidden="true"></div>
+        <div class="gate__mark" aria-hidden="true"><span>JZ</span></div>
+        <p class="gate__eyebrow">Acceso reservado</p>
+        <h1 id="gate-title">Un momento especial</h1>
+        <p class="gate__description" id="gate-description">Esta experiencia aún no está disponible.</p>
+        <div class="gate__clock" id="gate-clock" aria-label="Cuenta regresiva para la apertura">
+          <div class="clock-unit"><strong id="clock-days">—</strong><span>días</span></div>
+          <div class="clock-unit"><strong id="clock-hours">—</strong><span>horas</span></div>
+          <div class="clock-unit"><strong id="clock-minutes">—</strong><span>minutos</span></div>
+          <div class="clock-unit"><strong id="clock-seconds">—</strong><span>segundos</span></div>
+        </div>
+        <p class="gate__date" id="gate-date">12 · 12 · 2026</p>
+        <p class="gate__status" id="gate-status" role="status" aria-live="polite">Comprobando disponibilidad.</p>
+      </section>
+      <section class="access" id="access" aria-labelledby="access-title" hidden></section>
+      <article class="experience" id="experience" hidden aria-busy="true"></article>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

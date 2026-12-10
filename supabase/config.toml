@@ -35,3 +35,6 @@ verify_jwt = true
 
 [functions.rsvp-response]
 verify_jwt = false
+
+[functions.project-n]
+verify_jwt = false

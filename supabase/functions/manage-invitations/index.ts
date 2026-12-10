@@ -178,7 +178,8 @@ Deno.serve(async (request) => {
     }
 
     if (action === 'list_tables') {
-      const { data, error } = await adminClient.from('event_tables').select('id,label,capacity').order('label')
+      const { data, error } = await adminClient.from('event_tables').select('id,label,capacity')
+        .eq('purpose', 'guest').order('label')
       if (error) throw error
       return reply({ tables: data ?? [] })
     }
@@ -194,6 +195,10 @@ Deno.serve(async (request) => {
 
     if (action === 'update_table') {
       const id = cleanText(body.id, 36, true)
+      const { data: currentTable, error: tableError } = await adminClient.from('event_tables')
+        .select('purpose').eq('id', id).maybeSingle()
+      if (tableError) throw tableError
+      if (!currentTable || currentTable.purpose !== 'guest') return reply({ error: 'Esta mesa no se puede editar desde el panel de invitados.' }, 409)
       const label = cleanText(body.label, 60, true)
       const capacity = Number(body.capacity)
       if (!Number.isInteger(capacity) || capacity < 1 || capacity > 60) throw Object.assign(new Error('Capacidad entre 1 y 60.'), { status: 400 })
@@ -206,6 +211,10 @@ Deno.serve(async (request) => {
 
     if (action === 'delete_table') {
       const id = cleanText(body.id, 36, true)
+      const { data: currentTable, error: tableError } = await adminClient.from('event_tables')
+        .select('purpose').eq('id', id).maybeSingle()
+      if (tableError) throw tableError
+      if (!currentTable || currentTable.purpose !== 'guest') return reply({ error: 'Esta mesa no se puede eliminar desde el panel de invitados.' }, 409)
       const { count, error: countError } = await adminClient.from('guests').select('id', { count: 'exact', head: true }).eq('table_id', id)
       if (countError) throw countError
       if (count) return reply({ error: 'Reasigna primero los pases de esta mesa.' }, 409)

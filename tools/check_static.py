@@ -36,7 +36,7 @@ class References(HTMLParser):
 
 
 for root in (ROOT, ROOT / "docs"):
-    for page in ("index.html", "admin.html"):
+    for page in ("index.html", "admin.html", "n/index.html"):
         path = root / page
         if not path.is_file():
             ERRORS.append(f"Missing page: {path.relative_to(ROOT)}")
@@ -46,13 +46,14 @@ for root in (ROOT, ROOT / "docs"):
         if len(parser.ids) != len(set(parser.ids)):
             ERRORS.append(f"Duplicate HTML id in {path.relative_to(ROOT)}")
         for ref in parser.refs:
-            if ref and not (root / ref).exists():
+            if ref and not (path.parent / unquote(ref)).exists():
                 ERRORS.append(f"Missing {path.relative_to(ROOT)} reference: {ref}")
         for anchor in parser.anchors:
             if anchor not in parser.ids:
                 ERRORS.append(f"Missing {path.relative_to(ROOT)} anchor target: #{anchor}")
 
-for stylesheet in (ROOT / "css").glob("*.css"):
+stylesheets = [*(ROOT / "css").glob("*.css"), ROOT / "n/style.css"]
+for stylesheet in stylesheets:
     source = stylesheet.read_text(encoding="utf-8")
     if source.count("{") != source.count("}"):
         ERRORS.append(f"Unbalanced CSS braces: {stylesheet.relative_to(ROOT)}")
@@ -63,7 +64,7 @@ for stylesheet in (ROOT / "css").glob("*.css"):
         if local_url and not (stylesheet.parent / unquote(local_url)).exists():
             ERRORS.append(f"Missing CSS asset in {stylesheet.relative_to(ROOT)}: {raw_url}")
 
-all_css = "\n".join(path.read_text(encoding="utf-8") for path in (ROOT / "css").glob("*.css"))
+all_css = "\n".join(path.read_text(encoding="utf-8") for path in stylesheets)
 defined_tokens = set(re.findall(r"--([\w-]+)\s*:", all_css))
 used_tokens = set(re.findall(r"var\(--([\w-]+)", all_css))
 for missing_token in sorted(used_tokens - defined_tokens):
@@ -130,6 +131,49 @@ for page_name, source in (("index.html", index), ("admin.html", admin)):
         ERRORS.append(f"The shared design system is not loaded in {page_name}")
     if "localhost" in source or "127.0.0.1" in source:
         ERRORS.append(f"A development-only address remains in {page_name}")
+
+project_page = (ROOT / "n/index.html").read_text(encoding="utf-8")
+project_app = (ROOT / "n/app.js").read_text(encoding="utf-8")
+project_gate = (ROOT / "n/gate.mjs").read_text(encoding="utf-8")
+project_css = (ROOT / "n/style.css").read_text(encoding="utf-8")
+protected_static = project_page + project_app + project_gate + project_css
+for private_copy in ("Zeret Rivera Catana", "Javier Carmona González", "De todos los caminos que pudimos tomar"):
+    if private_copy.lower() in protected_static.lower():
+        ERRORS.append("Private experience copy or identities must remain outside static files")
+if "localStorage" in project_app or "sessionStorage" in project_app or "innerHTML" in project_app:
+    ERRORS.append("Private experience must not persist credentials or inject untrusted HTML")
+if "prefers-reduced-motion" not in project_css:
+    ERRORS.append("The private experience must respect reduced-motion preferences")
+expected_project_files = {"index.html", "style.css", "app.js", "gate.mjs"}
+published_project_files = {path.name for path in (ROOT / "docs/n").glob("*") if path.is_file()}
+if published_project_files != expected_project_files:
+    ERRORS.append("The Pages package contains an unexpected file in the reserved route")
+for path in (ROOT / "docs/n").glob("*"):
+    if path.is_file() and path.suffix in {".html", ".js", ".mjs", ".css"}:
+        source = path.read_text(encoding="utf-8")
+        for private_copy in ("Zeret Rivera Catana", "Javier Carmona González", "De todos los caminos que pudimos tomar"):
+            if private_copy.lower() in source.lower():
+                ERRORS.append("Private experience copy or identities were copied into the static package")
+if "2026-12-12T19:00:00.000Z" not in project_app or "2026-12-12T19:00:00.000Z" not in project_gate:
+    ERRORS.append("The client lock must match the approved UTC release instant")
+
+project_config = (ROOT / "supabase/config.toml").read_text(encoding="utf-8")
+project_function = (ROOT / "supabase/functions/project-n/index.ts").read_text(encoding="utf-8")
+if "[functions.project-n]\nverify_jwt = false" not in project_config:
+    ERRORS.append("The server-time endpoint configuration is missing")
+for marker in ("if (now < OPEN_AT)", "project_n_access", "admin_users", "Cache-Control", "no-store"):
+    if marker.lower() not in project_function.lower():
+        ERRORS.append(f"The protected endpoint is missing {marker}")
+for forbidden in ("token_hash", "token_ciphertext", "folio", "rsvp_response"):
+    if forbidden in project_function.lower():
+        ERRORS.append(f"The private read-only view must not retrieve guest secrets: {forbidden}")
+private_migration = (ROOT / "supabase/migrations/20261210110000_project_n_secure_release.sql").read_text(encoding="utf-8").lower()
+for marker in ("project_n_access", "project_n_principals", "project_n_content", "enable row level security", "revoke all", "purpose"):
+    if marker not in private_migration:
+        ERRORS.append(f"The protected migration is missing {marker}")
+for destructive in ("drop table", "truncate ", "delete from public.guests", "update public.guests set token_hash"):
+    if destructive in private_migration:
+        ERRORS.append(f"The protected migration contains a prohibited destructive/token operation: {destructive}")
 
 demo = json.loads((ROOT / "data/guests.example.json").read_text(encoding="utf-8"))
 if demo.get("testOnly") is not True or len(demo.get("guests", [])) != 1 or demo["guests"][0].get("folio") != "DEMO-001":
