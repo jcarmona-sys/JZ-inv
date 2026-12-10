@@ -212,6 +212,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .couple-story__grid { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.15fr) minmax(0, .86fr); gap: clamp(13px, 2.6vw, 30px); max-width: 1020px; margin: auto; align-items: end; }
 .couple-photo { min-width: 0; margin: 0; padding: 9px; border: 1px solid #b69759aa; background: #fffaf2; box-shadow: 0 16px 40px #42182012; }
 .couple-photo img { display: block; width: 100%; height: auto; max-height: 550px; object-fit: contain; background: #f4ebdf; }
+.couple-photo--bride img, .couple-photo--groom img { aspect-ratio: 4 / 5; object-fit: cover; }
+.couple-photo--bride img { object-position: center 42%; }
+.couple-photo--groom img { object-position: center center; }
 .couple-photo figcaption { padding: 11px 3px 4px; color: var(--wine); text-align: center; font: italic 16px var(--display); }
 .couple-photo--together { transform: translateY(-18px); }
 .couple-photo--together img { max-height: 620px; }
