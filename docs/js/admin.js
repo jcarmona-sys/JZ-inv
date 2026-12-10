@@ -225,7 +225,7 @@ function renderTables() {
 
 function renderAll() { renderTableOptions(); renderGuests(); renderTables() }
 
-function navigate(view, updateHash = true) {
+function navigate(view, updateHistory = true) {
   const allowed = ['overview', 'guests', 'tables', 'arrivals']
   const next = allowed.includes(view) ? view : 'overview'
   document.querySelectorAll('.admin-view').forEach((panel) => { panel.hidden = panel.id !== `view-${next}` })
@@ -233,7 +233,7 @@ function navigate(view, updateHash = true) {
     if (button.dataset.view === next) button.setAttribute('aria-current', 'page')
     else button.removeAttribute('aria-current')
   })
-  if (updateHash) history.replaceState(null, '', `#${next}`)
+  if (updateHistory && location.hash !== `#${next}`) history.pushState({ adminView: next }, '', `#${next}`)
 }
 
 function resetGuestForm() {
@@ -666,6 +666,7 @@ function bindEvents() {
     try { await checkIn(button.dataset.checkinId) }
     catch (error) { showCheckin({ status: 'error', error: error.message }) }
   })
+  window.addEventListener('popstate', () => { if (!$('admin-app').hidden) navigate(location.hash.slice(1) || 'overview', false) })
   window.addEventListener('hashchange', () => { if (!$('admin-app').hidden) navigate(location.hash.slice(1), false) })
 }
 

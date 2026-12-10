@@ -26,6 +26,8 @@ jobs:
         run: python3 tools/check_static.py
       - name: Verify private release boundary
         run: node tools/test_project_n_gate.mjs
+      - name: Verify site navigation
+        run: node tools/test_navigation.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact

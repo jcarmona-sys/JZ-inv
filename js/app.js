@@ -77,6 +77,41 @@ function initializeSongShortcut() {
   })
 }
 
+function initializeSectionNavigation() {
+  const navigation = document.querySelector('.site-header nav')
+  if (!navigation) return
+  const links = [...navigation.querySelectorAll('a[href^="#"]')]
+  const sections = links
+    .map((link) => ({ link, section: document.getElementById(link.hash.slice(1)) }))
+    .filter(({ section }) => section)
+
+  const activate = (sectionId) => {
+    for (const { link, section } of sections) {
+      const active = section.id === sectionId
+      link.classList.toggle('is-active', active)
+      if (active) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    }
+  }
+
+  for (const { link, section } of sections) {
+    link.addEventListener('click', () => activate(section.id))
+  }
+  window.addEventListener('hashchange', () => activate(window.location.hash.slice(1)))
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+      if (visible) activate(visible.target.id)
+    }, { rootMargin: '-18% 0px -62% 0px', threshold: [0, 0.15, 0.35, 0.6] })
+    sections.forEach(({ section }) => observer.observe(section))
+  } else {
+    activate(window.location.hash.slice(1))
+  }
+}
+
 async function loadEvent() {
   const dataUrl = new URL('data/event.json', document.baseURI)
   try {
@@ -122,6 +157,7 @@ async function loadEvent() {
 
 initializeOpening()
 initializeSongShortcut()
+initializeSectionNavigation()
 initializeCard()
 initializeAnimations()
 initializeInvitations()

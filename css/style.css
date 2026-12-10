@@ -48,7 +48,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .site-header nav { display: flex; gap: clamp(18px, 4vw, 54px); align-items: center; }
 .site-header nav a, .header-date { text-decoration: none; font: 10px var(--display); letter-spacing: .13em; text-transform: uppercase; }
 .site-header nav a { padding: 12px 0; color: #5c4839; }
-.site-header nav a:hover, .header-date:hover { color: var(--wine); }
+.site-header nav a { position: relative; text-decoration: none; transition: color var(--duration-fast) ease; }
+.site-header nav a::after { position: absolute; right: 0; bottom: 5px; left: 0; height: 1px; background: var(--gold); content: ""; transform: scaleX(0); transform-origin: left; transition: transform var(--duration-fast) ease; }
+.site-header nav a:hover, .site-header nav a:focus-visible, .site-header nav a.is-active, .site-header nav a[aria-current="location"], .header-date:hover { color: var(--wine); }
+.site-header nav a:hover::after, .site-header nav a:focus-visible::after, .site-header nav a.is-active::after, .site-header nav a[aria-current="location"]::after { transform: scaleX(1); }
+.site-header nav a:focus-visible, .brand:focus-visible, .header-date:focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
+.hero[id], .story[id], .song-section[id], .celebration[id], .guest-pass[id], .rsvp-card[id] { scroll-margin-top: 84px; }
 .header-date { color: var(--wine); white-space: nowrap; }
 
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, .9fr) minmax(330px, .8fr); gap: clamp(36px, 8vw, 110px); align-items: center; width: min(100% - 64px, 1240px); min-height: min(830px, calc(100svh - 76px)); margin-inline: auto; padding: 68px 0 100px; isolation: isolate; }
