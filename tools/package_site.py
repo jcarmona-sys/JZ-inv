@@ -28,7 +28,6 @@ FILES = [
     "css/animations.css",
     "css/responsive.css",
     "js/app.js",
-    "js/music.js",
     "js/animations.js",
     "js/countdown.js",
     "js/invitations.js",
@@ -47,4 +46,4 @@ for relative in FILES:
 
 (PUBLISH / ".nojekyll").touch()
 print(f"Prepared {len(FILES)} static files in {PUBLISH}")
-print("Original PDFs and the temporary source folder are excluded; only the six approved optimized photos are packaged.")
+print("Original PDFs, unlicensed audio, and the temporary source folder are excluded; only the six approved optimized photos are packaged.")

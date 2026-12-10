@@ -3,6 +3,7 @@
 assets/*.pdf
 assets/*.jpg
 assets/*.jpeg
+assets/audio/*.mp3
 assets/pase-*.png
 assets/original.png
 assets/flores.png

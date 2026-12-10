@@ -51,3 +51,9 @@ Se descargaron exportaciones de solo lectura de invitados, mesas y administrador
 ## Despliegue
 
 La preparación y publicación están documentadas en `README.md`. GitHub Actions publica `docs/` al actualizar `main`; las rutas definitivas son `/JZ-inv/`, `/JZ-inv/admin.html` y `/JZ-inv/admin.html#arrivals`.
+
+## Revisión del reproductor · 10 de diciembre de 2026
+
+Se sustituye el reproductor de archivo por Spotify Embed oficial para `Arrópame`, de José Madero (pista `2tw0PxSHWMSI5Syb5AnIPW`). El iframe no activa autoplay, mantiene los controles de Spotify y no recibe el token RSVP ni información de invitados; el enlace directo queda visible. No se almacena ni redistribuye audio. La disponibilidad, duración reproducible y necesidad de iniciar sesión dependen de Spotify y del entorno del invitado.
+
+La prueba visual mostró la etiqueta «Preview» dentro del reproductor. Esto describe el modo entregado por Spotify en ese entorno; no es un error de carga de JZ-inv. El propietario y los invitados pueden abrir la canción en Spotify para comprobar la reproducción disponible en sus cuentas y dispositivos.

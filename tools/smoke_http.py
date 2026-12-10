@@ -16,7 +16,6 @@ paths = [
     "css/animations.css",
     "css/responsive.css",
     "js/app.js",
-    "js/music.js",
     "js/animations.js",
     "js/countdown.js",
     "js/invitations.js",

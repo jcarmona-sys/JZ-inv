@@ -1,7 +1,6 @@
 import { initializeAnimations, initializeCard } from './animations.js?v=20261209-card-dialog'
 import { initializeCountdown } from './countdown.js'
 import { initializeInvitations } from './invitations.js?v=20261209-qr-fix'
-import { initializeMusic } from './music.js?v=20261210-music-scaffold'
 
 const byId = (id) => document.getElementById(id)
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -64,6 +63,20 @@ function initializeOpening() {
   })
 }
 
+function initializeSongShortcut() {
+  const shortcut = document.querySelector('.song-fab')
+  const section = document.getElementById('nuestra-cancion')
+  if (!shortcut || !section) return
+  shortcut.addEventListener('click', (event) => {
+    event.preventDefault()
+    const destination = new URL(window.location.href)
+    destination.hash = 'nuestra-cancion'
+    window.history.pushState(null, '', destination)
+    section.scrollIntoView({ behavior: prefersReducedMotion.matches ? 'auto' : 'smooth', block: 'start' })
+    section.focus({ preventScroll: true })
+  })
+}
+
 async function loadEvent() {
   const dataUrl = new URL('data/event.json', document.baseURI)
   try {
@@ -108,7 +121,7 @@ async function loadEvent() {
 }
 
 initializeOpening()
-initializeMusic()
+initializeSongShortcut()
 initializeCard()
 initializeAnimations()
 initializeInvitations()

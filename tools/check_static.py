@@ -85,8 +85,21 @@ if 'name="referrer" content="no-referrer"' not in index:
     ERRORS.append("Personal invitation pages must not send referrer data")
 if not all(f"assets/photos/{name}" in index for name in PHOTO_NAMES):
     ERRORS.append("The six approved photographs must be placed in the experience")
-if 'data-authorized-source=' in index:
-    ERRORS.append("Do not expose audio controls until an authorized audio file is provided")
+spotify_track = "2tw0PxSHWMSI5Syb5AnIPW"
+if f'id="nuestra-cancion"' not in index or f"open.spotify.com/embed/track/{spotify_track}" not in index:
+    ERRORS.append("The official Spotify Embed for the confirmed José Madero track is missing")
+if f"https://open.spotify.com/track/{spotify_track}" not in index or 'referrerpolicy="no-referrer"' not in index:
+    ERRORS.append("The Spotify fallback link or no-referrer privacy setting is missing")
+if 'title="Spotify: Arrópame, de José Madero"' not in index or 'loading="lazy"' not in index:
+    ERRORS.append("The accessible lazy-loaded Spotify iframe is missing")
+if 'href="#nuestra-cancion"' not in index or 'aria-label="Ir a Nuestra canción"' not in index:
+    ERRORS.append("The accessible floating shortcut to the music section is missing")
+if "id=\"wedding-audio\"" in index or "assets/audio/" in index:
+    ERRORS.append("Locally hosted audio must not be included when using Spotify Embed")
+if 'allow="autoplay' in index or "?autoplay=" in index:
+    ERRORS.append("Spotify Embed must not attempt autoplay")
+if f"open.spotify.com/embed/track/{spotify_track}" in index and ("token=" in index or "folio=" in index):
+    ERRORS.append("The Spotify embed URL must not include invite tokens or guest identifiers")
 
 demo = json.loads((ROOT / "data/guests.example.json").read_text(encoding="utf-8"))
 if demo.get("testOnly") is not True or len(demo.get("guests", [])) != 1 or demo["guests"][0].get("folio") != "DEMO-001":
@@ -97,7 +110,7 @@ if (ROOT / "JZ-inv_fotografias").exists() and "JZ-inv_fotografias/" not in (ROOT
 config = (ROOT / "js/supabase-config.js").read_text(encoding="utf-8")
 if "SUPABASE_URL = 'https://" not in config or "SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_" not in config:
     ERRORS.append("The public Supabase URL and publishable key are not configured")
-for source_path in (ROOT / "js/admin.js", ROOT / "js/invitations.js", ROOT / "js/app.js", ROOT / "js/music.js", ROOT / "js/supabase-config.js"):
+for source_path in (ROOT / "js/admin.js", ROOT / "js/invitations.js", ROOT / "js/app.js", ROOT / "js/supabase-config.js"):
     source = source_path.read_text(encoding="utf-8")
     if "SUPABASE_SERVICE_ROLE_KEY" in source or "GUEST_TOKEN_ENCRYPTION_KEY" in source:
         ERRORS.append(f"A backend secret name appears in browser code: {source_path.name}")

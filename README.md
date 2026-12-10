@@ -16,14 +16,14 @@ La demostración no consulta datos reales ni habilita confirmaciones. Los enlace
 - Sobre animado, invitación editorial, florales aprobados, siluetas originales y QR del mapa.
 - Fotografías seleccionadas distribuidas por la narrativa; únicamente los seis WebP aprobados en `assets/photos/` se publican. Los originales optimizados se copian sin recomprimir ni alterar.
 - Historia con las seis fechas confirmadas y RSVP individual desde el enlace del invitado. El enlace general no permite responder por terceros.
-- Música preparada para «Arrópame — José Madero». Los controles se habilitan solo al configurar un archivo de audio autorizado en `js/music.js`; no se descarga audio de servicios de streaming.
+- «Nuestra canción» utiliza el Spotify Embed oficial de «Arrópame», de José Madero. No se aloja ni transmite audio desde JZ-inv; los controles oficiales y el enlace directo permiten escuchar según la disponibilidad de Spotify. La reproducción completa puede requerir una cuenta o la aplicación de Spotify; el proveedor puede limitar el embed a una vista previa.
 - RSVP y check-in son operaciones distintas. El equipo registra llegadas desde una búsqueda privada por nombre o folio en el panel autenticado.
 
 ## Estructura
 
 - `index.html`, `css/`, `js/`: invitación, interacciones, RSVP y estilos mobile-first.
 - `admin.html`, `css/admin.css`, `js/admin.js`: gestión autenticada de invitados, mesas, confirmaciones y llegadas manuales.
-- `assets/photos/`: seis fotografías aprobadas. `assets/audio/README.md` explica cómo incorporar audio autorizado.
+- `assets/photos/`: seis fotografías seleccionadas. La música se integra mediante iframe oficial de Spotify, sin almacenar el audio.
 - `assets/optimized/`: artes aprobados ya disponibles. Los originales impresos están aplanados; sus siluetas y ornamentos no pueden aislarse sin degradar el arte.
 - `supabase/migrations/`: migración aditiva de RSVP. `supabase/functions/`: validación de tokens, respuesta privada y operaciones administrativas.
 - `docs/`: artefacto estático que publica GitHub Actions. Se excluyen fuente temporal de fotografías y archivos con datos personales.

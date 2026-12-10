@@ -9,10 +9,10 @@
     <meta name="color-scheme" content="light" />
     <base href="./" />
     <link rel="preload" as="image" href="assets/optimized/tarjeta-frente.webp" type="image/webp" fetchpriority="high" />
-    <link rel="stylesheet" href="css/style.css?v=20261210-rsvp-photos" />
-    <link rel="stylesheet" href="css/animations.css?v=20261210-rsvp-photos" />
-    <link rel="stylesheet" href="css/responsive.css?v=20261210-rsvp-photos" />
-    <script type="module" src="js/app.js?v=20261210-rsvp-photos"></script>
+    <link rel="stylesheet" href="css/style.css?v=20261210-spotify-embed" />
+    <link rel="stylesheet" href="css/animations.css?v=20261210-spotify-embed" />
+    <link rel="stylesheet" href="css/responsive.css?v=20261210-spotify-embed" />
+    <script type="module" src="js/app.js?v=20261210-spotify-embed"></script>
     <title>Zeret & Javier — Una invitación con amor</title>
   </head>
   <body>
@@ -116,6 +116,20 @@
         </div>
       </section>
 
+      <section class="song-section section-shell" id="nuestra-cancion" aria-labelledby="song-title" tabindex="-1">
+        <article class="song-card reveal">
+          <p class="eyebrow">Nuestra canción</p>
+          <h2 id="song-title">Arrópame</h2>
+          <p class="song-card__artist">José Madero</p>
+          <p class="song-card__phrase">«Hay canciones que escuchamos y canciones en las que nos encontramos».</p>
+          <div class="song-card__player">
+            <iframe title="Spotify: Arrópame, de José Madero" src="https://open.spotify.com/embed/track/2tw0PxSHWMSI5Syb5AnIPW?utm_source=generator&amp;theme=0" width="100%" height="152" loading="lazy" referrerpolicy="no-referrer" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <p class="song-card__note">La reproducción se controla desde Spotify y puede depender de su disponibilidad, el navegador y tu cuenta.</p>
+          <a class="song-card__fallback" href="https://open.spotify.com/track/2tw0PxSHWMSI5Syb5AnIPW" target="_blank" rel="noopener noreferrer">Si el reproductor no está disponible, escucha la canción en Spotify <span aria-hidden="true">↗</span></a>
+        </article>
+      </section>
+
       <section class="countdown" aria-labelledby="countdown-title">
         <div class="countdown__ornament" aria-hidden="true">✧</div>
         <p class="eyebrow eyebrow--gold">El día que esperamos con el corazón</p>
@@ -201,7 +215,7 @@
       </section>
 
       <section class="wedding-closing section-shell" aria-labelledby="closing-title">
-        <figure class="wedding-closing__photo reveal"><img src="assets/photos/06-para-siempre.webp" width="1440" height="1156" alt="Zeret y Javier abrazados al atardecer." loading="lazy" decoding="async" /></figure>
+        <figure class="wedding-closing__photo reveal"><img src="assets/photos/06-para-siempre.webp" width="1280" height="1027" alt="Zeret y Javier abrazados al atardecer." loading="lazy" decoding="async" /></figure>
         <div class="wedding-closing__copy reveal"><p class="eyebrow">Con todo nuestro cariño</p><h2 id="closing-title">Qué fortuna <em>encontrarnos.</em></h2><blockquote>«De todos los caminos que pudimos tomar, qué fortuna haber encontrado el que nos llevó el uno al otro».</blockquote></div>
       </section>
 
@@ -211,14 +225,8 @@
         <strong><span id="footer-bride">Zeret</span> <i>&</i> <span id="footer-groom">Javier</span></strong>
         <span class="site-footer__date">28 · 12 · 2026</span>
       </footer>
+      <a class="song-fab" href="#nuestra-cancion" aria-label="Ir a Nuestra canción"><span aria-hidden="true">♫</span></a>
     </main>
-
-    <section class="music-controls" id="music-controls" aria-label="Reproductor de música" hidden>
-      <audio id="wedding-audio" preload="none" aria-hidden="true"></audio>
-      <button type="button" id="music-toggle" aria-label="Reproducir música">Reproducir</button>
-      <button type="button" id="music-mute" aria-label="Silenciar música">Silenciar</button>
-      <span class="visually-hidden" id="music-status" role="status" aria-live="polite"></span>
-    </section>
     <noscript><p class="noscript-note">La invitación puede leerse sin JavaScript. El contador, las transiciones y el RSVP requieren JavaScript habilitado.</p></noscript>
   </body>
 </html>
