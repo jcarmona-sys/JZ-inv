@@ -5,11 +5,11 @@ La galería permanece omitida hasta que Zeret y Javier proporcionen fotografías
 
 Seis fotografías WebP optimizadas, copiadas sin recodificar desde la carpeta local de entrega:
 
-- `01-zeret.webp` — retrato de Zeret.
+- `01-zeret.webp` — retrato individual actualizado de Zeret; se recortó el marco de captura de pantalla y se convirtió a WebP, sin alterar el rostro.
 - `02-javier.webp` — retrato individual actualizado de Javier, convertido desde la fotografía proporcionada (1280 × 1280) a WebP; solo se ajusta su presentación visual en la invitación.
 - `03-nosotros.webp` — imagen principal de ambos.
 - `04-nuestra-historia.webp` — recuerdo para la línea de tiempo.
 - `05-compromiso.webp` — anillo de compromiso.
 - `06-para-siempre.webp` — despedida visual.
 
-Los cinco recursos sin cambios conservan sus bytes originales. El nuevo retrato de Javier se convirtió a WebP y se publica en esta misma colección de seis imágenes. No se añadieron fotografías adicionales. GitHub Pages entrega públicamente estos recursos.
+Los cuatro recursos de pareja, historia, compromiso y cierre conservan sus bytes originales. Los retratos individuales de Zeret y Javier se convirtieron a WebP para publicación. En el de Zeret se recortaron únicamente las barras/interfaz de la captura; no se retocó la fotografía ni el rostro. No se añadieron fotografías. GitHub Pages entrega públicamente estos recursos.
