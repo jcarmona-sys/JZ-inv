@@ -17,7 +17,9 @@ function paintGuest(guest, isDemo) {
   const table = document.getElementById('guest-table')
   table.textContent = guest.table ? `Mesa asignada · ${guest.table}` : 'La mesa se asignará más adelante.'
   table.hidden = false
+  document.getElementById('pase').hidden = false
   document.getElementById('pass-card').hidden = false
+  document.getElementById('rsvp').hidden = false
   document.getElementById('rsvp-form').hidden = false
   if (!isDemo) showPersonalWelcome(guest.name)
   paintRsvp(guest, isDemo)
@@ -26,9 +28,11 @@ function paintGuest(guest, isDemo) {
 function paintRsvp(guest, isDemo, notice = '') {
   const status = labels[guest.rsvpStatus] ?? labels.pending
   const state = document.getElementById('rsvp-state')
+  const personalStatus = document.getElementById('guest-status')
   const timestamp = document.getElementById('rsvp-responded-at')
   const message = document.getElementById('rsvp-message')
   state.textContent = isDemo ? 'Demostración · no se guardan respuestas' : status
+  if (personalStatus) personalStatus.textContent = isDemo ? 'Vista de demostración' : status
   timestamp.textContent = guest.respondedAt
     ? `Última respuesta · ${new Date(guest.respondedAt).toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Mexico_City' })}`
     : ''
@@ -37,6 +41,13 @@ function paintRsvp(guest, isDemo, notice = '') {
     : guest.rsvpOpen
       ? guest.rsvpStatus === 'pending' ? 'Por favor, indícanos si podrás acompañarnos.' : 'Puedes cambiar tu respuesta mientras la confirmación permanezca abierta.'
       : 'El periodo de confirmación está cerrado. Si necesitas corregir tu respuesta, comunícate con nosotros.')
+  const action = document.getElementById('personal-rsvp-link')
+  if (action) {
+    action.hidden = isDemo
+    action.textContent = !guest.rsvpOpen
+      ? 'Ver mi respuesta'
+      : guest.rsvpStatus === 'pending' ? 'Confirmar asistencia' : 'Modificar respuesta'
+  }
   document.querySelectorAll('#rsvp-form button[type="submit"]').forEach((button) => {
     button.disabled = isDemo || !guest.rsvpOpen
   })
@@ -56,8 +67,14 @@ export async function initializeInvitations() {
   const token = new URLSearchParams(window.location.search).get('i')
   const message = document.getElementById('pass-message')
   const retry = document.getElementById('retry-pass')
-  if (!message || !token) return
+  if (!token) {
+    document.querySelector('.site-header nav a[href="#pase"]')?.remove()
+    document.querySelector('.site-header nav')?.classList.add('site-nav--general')
+    return
+  }
+  if (!message) return
 
+  document.getElementById('pase').hidden = false
   document.getElementById('pass-card').hidden = true
   document.getElementById('rsvp-form').hidden = true
   message.hidden = false

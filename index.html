@@ -94,6 +94,30 @@
         </div>
       </section>
 
+      <section class="guest-pass guest-pass--early section-shell" id="pase" aria-label="Tu invitación personalizada" hidden>
+        <p class="pass-message" id="pass-message" role="status" aria-live="polite" hidden></p>
+        <button class="outline-link retry-pass" id="retry-pass" type="button" hidden>Reintentar consulta</button>
+        <article class="pass-card" id="pass-card" hidden aria-label="Invitación digital personalizada">
+          <figure class="pass-card__art reveal">
+            <img src="assets/optimized/ilustracion.webp" width="495" height="495" alt="Siluetas aprobadas de Zeret y Javier, rodeadas de flores y anillos dorados." loading="lazy" decoding="async" />
+            <figcaption>Con cariño, Zeret & Javier</figcaption>
+          </figure>
+          <div class="pass-card__details">
+            <p class="eyebrow">Con mucho cariño, invitamos a</p>
+            <h2 id="guest-name">Nuestra persona invitada</h2>
+            <p class="pass-card__status" id="guest-status">Invitación personal</p>
+            <a class="button button--wine pass-card__rsvp-link" id="personal-rsvp-link" href="#rsvp">Confirmar asistencia</a>
+            <p class="pass-card__event"><span>Fecha</span><b id="guest-date">Lunes 28 de diciembre de 2026</b></p>
+            <p class="pass-card__event"><span>Hora</span><b id="guest-time">2:00 p. m.</b></p>
+            <p class="pass-card__event"><span>Lugar</span><b id="guest-venue">El Sauzi Terraza & Jardín</b></p>
+            <p class="pass-card__address" id="guest-address">Santos Degollado Oriente #84A, Col. Cuauhtémoc, Zitácuaro, Michoacán, México</p>
+            <p class="pass-card__seats"><b id="guest-seats">1</b><span id="guest-seat-label">lugar reservado</span></p>
+            <p class="pass-card__table" id="guest-table" hidden></p>
+            <a class="outline-link" id="personal-maps-link" href="https://maps.app.goo.gl/6LgXZxjmRDWWbkSc6?g_st=aw" target="_blank" rel="noopener noreferrer">Ver ubicación <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </section>
+
       <section class="story section-shell" id="historia" aria-labelledby="story-title">
         <div class="story__art reveal">
           <span class="story__halo" aria-hidden="true"></span>
@@ -174,48 +198,21 @@
         <p class="celebration__note">Zitácuaro · Michoacán · México</p>
       </section>
 
-      <section class="guest-pass section-shell" id="pase" aria-labelledby="pass-title">
-        <div class="guest-pass__intro reveal">
-          <p class="eyebrow">Un lugar reservado para ti</p>
-          <h2 id="pass-title">Una invitación <em>para compartir.</em></h2>
-          <p>Esta invitación fue preparada especialmente para ti. Consulta los detalles y cuéntanos si podrás acompañarnos.</p>
-        </div>
-        <p class="pass-message" id="pass-message" role="status" aria-live="polite">Abre el enlace personal que recibiste de Zeret y Javier para consultar tu invitación.</p>
-        <button class="outline-link retry-pass" id="retry-pass" type="button" hidden>Reintentar consulta</button>
-        <article class="pass-card" id="pass-card" hidden aria-label="Invitación digital personalizada">
-          <figure class="pass-card__art reveal">
-            <img src="assets/optimized/ilustracion.webp" width="495" height="495" alt="Siluetas aprobadas de Zeret y Javier, rodeadas de flores y anillos dorados." loading="lazy" decoding="async" />
-            <figcaption>Con cariño, Zeret & Javier</figcaption>
-          </figure>
-          <div class="pass-card__details">
-            <p class="eyebrow">Con mucho cariño, invitamos a</p>
-            <h3 id="guest-name">Nuestra persona invitada</h3>
-            <p class="pass-card__status" id="guest-status">Invitación personal</p>
-            <p class="pass-card__event"><span>Fecha</span><b id="guest-date">Lunes 28 de diciembre de 2026</b></p>
-            <p class="pass-card__event"><span>Hora</span><b id="guest-time">2:00 p. m.</b></p>
-            <p class="pass-card__event"><span>Lugar</span><b id="guest-venue">El Sauzi Terraza & Jardín</b></p>
-            <p class="pass-card__address" id="guest-address">Santos Degollado Oriente #84A, Col. Cuauhtémoc, Zitácuaro, Michoacán, México</p>
-            <p class="pass-card__seats"><b id="guest-seats">1</b><span id="guest-seat-label">lugar reservado</span></p>
-            <p class="pass-card__table" id="guest-table" hidden></p>
-            <a class="outline-link" id="personal-maps-link" href="https://maps.app.goo.gl/6LgXZxjmRDWWbkSc6?g_st=aw" target="_blank" rel="noopener noreferrer">Ver ubicación <span aria-hidden="true">↗</span></a>
-          </div>
-        </article>
-        <section class="rsvp-card reveal" id="rsvp" aria-labelledby="rsvp-title">
-          <p class="eyebrow">Nos encantará saber de ti</p>
-          <h3 id="rsvp-title">¿Nos acompañas?</h3>
-          <p class="rsvp-card__state" id="rsvp-state">Pendiente de responder</p>
-          <p id="rsvp-responded-at" class="rsvp-card__timestamp"></p>
-          <p id="rsvp-message" role="status" aria-live="polite">Abre tu invitación personal para confirmar.</p>
-          <form id="rsvp-form" class="rsvp-card__actions" hidden>
-            <button class="button button--wine" type="submit" name="status" value="confirmed">Sí, ahí estaré</button>
-            <button class="outline-link" type="submit" name="status" value="declined">No podré asistir</button>
-          </form>
-        </section>
-      </section>
-
       <section class="wedding-closing section-shell" aria-labelledby="closing-title">
         <figure class="wedding-closing__photo reveal"><img src="assets/photos/06-para-siempre.webp" width="1280" height="1027" alt="Zeret y Javier abrazados al atardecer." loading="lazy" decoding="async" /></figure>
         <div class="wedding-closing__copy reveal"><p class="eyebrow">Con todo nuestro cariño</p><h2 id="closing-title">Qué fortuna <em>encontrarnos.</em></h2><blockquote>«De todos los caminos que pudimos tomar, qué fortuna haber encontrado el que nos llevó el uno al otro».</blockquote></div>
+      </section>
+
+      <section class="rsvp-card rsvp-card--closing reveal" id="rsvp" aria-labelledby="rsvp-title" hidden>
+        <p class="eyebrow">Nos encantará saber de ti</p>
+        <h2 id="rsvp-title">¿Nos acompañas?</h2>
+        <p class="rsvp-card__state" id="rsvp-state">Pendiente de responder</p>
+        <p id="rsvp-responded-at" class="rsvp-card__timestamp"></p>
+        <p id="rsvp-message" role="status" aria-live="polite">Abre tu invitación personal para confirmar.</p>
+        <form id="rsvp-form" class="rsvp-card__actions" hidden>
+          <button class="button button--wine" type="submit" name="status" value="confirmed">Sí, ahí estaré</button>
+          <button class="outline-link" type="submit" name="status" value="declined">No podré asistir</button>
+        </form>
       </section>
 
       <footer class="site-footer">

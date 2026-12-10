@@ -145,9 +145,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .celebration__note { margin: 35px 0 0; color: var(--wine); text-align: center; font: 10px var(--display); letter-spacing: .22em; text-transform: uppercase; }
 
 .guest-pass { padding-block: 60px 130px; }
-.guest-pass__intro { max-width: 650px; margin: 0 auto; text-align: center; }
-.guest-pass__intro h2 { margin-bottom: 13px; }
-.guest-pass__intro > p:last-child { color: var(--ink-soft); }
+.guest-pass--early { padding-block: clamp(20px, 3.5vw, 42px) 36px; }
 .pass-message { max-width: 620px; margin: 30px auto 0; padding: 17px 20px; border: 1px solid #c4a16b88; color: #6c513d; text-align: center; font: italic 15px/1.5 var(--display); }
 .pass-message.is-error { border-color: #a44a4a80; color: #8a2b3b; }
 .pass-message.is-loading { border-color: var(--gold); color: var(--sepia); }
@@ -159,7 +157,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .pass-card__art img { width: 100%; border: 1px solid var(--gold); }
 .pass-card__art figcaption { margin-top: 8px; color: var(--ink-soft); text-align: center; font: italic 12px var(--display); }
 .pass-card__details { align-self: center; text-align: center; }
-.pass-card__details h3 { margin: 9px 0 5px; color: var(--wine); font: 400 39px/1.08 var(--script); }
+.pass-card__details h2 { margin: 9px 0 5px; color: var(--wine); font: 400 39px/1.08 var(--script); }
+.pass-card__rsvp-link { display: inline-flex; width: min(100%, 300px); align-items: center; justify-content: center; margin: 9px auto 12px; text-decoration: none; }
+.pass-card__rsvp-link[hidden] { display: none; }
 .pass-card__status { display: inline-block; margin: 10px 0 4px; padding: 5px 12px; border: 1px solid #93947c88; color: #50503e; font: 10px var(--display); letter-spacing: .12em; text-transform: uppercase; }
 .pass-card__event { display: grid; gap: 2px; margin: 10px auto; color: var(--ink-soft); font: 13px/1.35 var(--display); }
 .pass-card__event span { color: var(--wine); font: 9px var(--display); letter-spacing: .16em; text-transform: uppercase; }
@@ -197,7 +197,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 @media (forced-colors: active) {
   body, .site-header, .detail, .pass-card, .pass-message { color: CanvasText; background: Canvas; }
-  a, button, .eyebrow, .detail h3, .pass-card__details h3 { color: LinkText; }
+  a, button, .eyebrow, .detail h3, .pass-card__details h2 { color: LinkText; }
   button, a, .detail, .pass-card, .pass-message, .map-qr img { border-color: CanvasText; }
   .opening { color: CanvasText; background: Canvas; }
   .opening__velvet, .opening__frame, .hero__glow, .countdown, .site-footer { forced-color-adjust: none; }
@@ -231,7 +231,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .pass-card__art img { height: auto; object-fit: contain; }
 .pass-card__details .outline-link { margin-inline: auto; }
 .rsvp-card { max-width: 720px; margin: 56px auto 0; padding: clamp(24px, 5vw, 45px); border: 1px solid var(--gold); background: #fffaf2; box-shadow: var(--shadow-card); text-align: center; }
-.rsvp-card h3 { margin: 9px 0 14px; color: var(--wine-deep); font: 400 clamp(34px, 5vw, 48px)/1.1 var(--display); }
+.rsvp-card h2 { margin: 9px 0 14px; color: var(--wine-deep); font: 400 clamp(34px, 5vw, 48px)/1.1 var(--display); }
+.rsvp-card--closing { margin-inline: auto; }
 .rsvp-card__state { display: inline-block; margin: 0 auto 4px; padding: 7px 14px; border: 1px solid #93947c88; color: var(--wine); font: 600 11px var(--display); letter-spacing: .08em; text-transform: uppercase; }
 .rsvp-card__timestamp { min-height: 1.3em; color: var(--ink-soft); font: 12px var(--body); }
 .rsvp-card__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
