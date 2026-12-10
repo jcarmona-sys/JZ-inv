@@ -93,11 +93,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .scroll-cue { position: absolute; bottom: 32px; left: 50%; display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #c4a16b88; border-radius: 50%; transform: translateX(-50%); }
 .scroll-cue span { width: 1px; height: 15px; background: var(--wine); }
 
-.story { display: grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1fr); gap: clamp(48px, 9vw, 140px); align-items: center; padding-block: clamp(100px, 13vw, 180px); }
-.story__art { position: relative; width: min(100%, 480px); justify-self: center; text-align: center; }
-.story__art img { position: relative; z-index: 1; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; object-position: center; border-radius: 0; mix-blend-mode: normal; filter: none; opacity: 1; }
+.story { min-width: 0; display: grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1fr); gap: clamp(48px, 9vw, 140px); align-items: center; padding-block: clamp(100px, 13vw, 180px); }
+.story__art { position: relative; width: min(100%, 480px); min-width: 0; margin: 0; justify-self: center; text-align: center; }
+.story__art img { position: relative; z-index: 1; display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; object-position: center; border: 1px solid #b69759aa; padding: 8px; border-radius: 0; background: #fffaf2; box-shadow: var(--shadow-card); mix-blend-mode: normal; filter: none; opacity: 1; }
 .story__halo { position: absolute; inset: 3%; border: 1px solid #c4a16b88; border-radius: 50%; box-shadow: 0 0 0 12px #c4a16b0c; }
 .story__caption { position: relative; z-index: 2; display: inline-block; margin-top: -14px; padding: 7px 17px; background: var(--cream); color: var(--wine); font: italic 15px var(--display); }
+.story__copy { min-width: 0; }
 .story__copy h2, .celebration__heading h2, .guest-pass__intro h2 { margin: 17px 0 20px; color: var(--wine-deep); font: 400 clamp(48px, 6vw, 74px)/.98 var(--display); }
 .story h2 em, .celebration h2 em, .guest-pass h2 em { color: var(--wine); font-style: italic; }
 .story__intro { max-width: 520px; margin: 0 0 26px; color: #765d4b; }
@@ -106,7 +107,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .timeline li { position: relative; display: grid; grid-template-columns: 42px 1fr; gap: 14px; align-items: baseline; padding: 8px 0 11px; }
 .timeline li::before { position: absolute; top: 17px; left: -25px; width: 9px; height: 9px; border: 1px solid var(--gold); border-radius: 50%; background: var(--cream); content: ""; }
 .timeline__mark { color: var(--gold); font: 11px var(--display); letter-spacing: .08em; }
-.timeline li span { color: var(--ink-soft); font-size: 15px; }
+.timeline li span { min-width: 0; overflow-wrap: anywhere; color: var(--ink-soft); font-size: 15px; }
 .timeline .timeline__final span { color: var(--wine-deep); font-weight: 700; }
 .timeline__final::before { background: var(--gold); box-shadow: 0 0 0 4px #c4a16b20; }
 
@@ -224,6 +225,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .timeline li span { min-width: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
 .timeline li span .timeline__photo { display: block; width: min(100%, 340px); height: auto; max-height: 255px; margin: 16px 0 2px; border: 1px solid var(--gold); object-fit: contain; object-position: left center; background: #f4ebdf; }
 .timeline li span .timeline__photo--ring { width: min(100%, 220px); max-height: 280px; }
+.story__memory { min-width: 0; max-width: 100%; margin: 28px 0 0; }
 .timeline .timeline__final span { color: var(--wine-deep); font-weight: 700; }
 .wedding-closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: clamp(28px, 6vw, 70px); align-items: center; padding-block: 70px 90px; }
 .wedding-closing__photo { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--gold); background: #fffaf2; box-shadow: var(--shadow-card); }

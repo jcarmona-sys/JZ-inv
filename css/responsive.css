@@ -29,7 +29,7 @@
   .hero__card { width: min(77vw, 340px); }
   .scroll-cue { bottom: 25px; }
   .story { grid-template-columns: 1fr; gap: 50px; padding-block: 88px; }
-  .story__art { width: min(83vw, 410px); }
+  .story__art { width: min(100%, 410px); }
   .story__copy { max-width: 600px; margin-inline: auto; }
   .story__copy h2, .celebration__heading h2, .guest-pass__intro h2 { font-size: clamp(48px, 11vw, 68px); }
   .celebration { padding-block: 90px; }
@@ -56,7 +56,7 @@
   .card-caption { font-size: 12px; }
   .card-actions { flex-wrap: wrap; gap: 8px; }
   .story { gap: 38px; padding-block: 75px; }
-  .story__art { width: min(82vw, 350px); }
+  .story__art { width: min(100%, 350px); }
   .story__intro { font-size: 15px; }
   .timeline { padding-left: 23px; }
   .timeline li { grid-template-columns: 35px 1fr; gap: 9px; }
