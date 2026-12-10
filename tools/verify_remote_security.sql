@@ -7,6 +7,7 @@ join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
   and p.proname in (
     'lookup_invitation', 'assign_guests_to_table', 'update_event_table_capacity',
-    'update_guest_details', 'set_guest_status', 'record_guest_check_in'
+    'update_guest_details', 'set_guest_status', 'record_guest_check_in',
+    'submit_invitation_rsvp', 'admin_update_guest_rsvp'
   )
 order by p.proname;

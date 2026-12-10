@@ -44,6 +44,9 @@ Deno.serve(async (request) => {
       name: [guest.first_name, guest.last_name].filter(Boolean).join(' '),
       seats: guest.party_size,
       table: guest.table_label ?? null,
+      rsvpStatus: guest.rsvp_status,
+      respondedAt: guest.rsvp_responded_at,
+      rsvpOpen: guest.rsvp_open === true,
     })
   } catch (error) {
     console.error('invite-lookup failed', error instanceof Error ? error.message : 'unknown error')

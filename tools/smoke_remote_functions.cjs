@@ -17,12 +17,17 @@ async function post(name, body) {
   return { status: response.status, allowOrigin, result }
 }
 
-Promise.all([
+const checks = [
   post('invite-lookup', { token: 'A'.repeat(43) }),
   post('check-in', { token: 'A'.repeat(43) }),
   post('manage-invitations', { action: 'list_guests' }),
-]).then(([lookup, checkin, admin]) => {
-  if (lookup.status !== 404 || lookup.allowOrigin !== origin || checkin.status !== 401 || admin.status !== 401) {
+]
+const includeRsvp = process.argv.includes('--rsvp')
+if (includeRsvp) checks.push(post('rsvp-response', { token: 'invalid', status: 'confirmed' }))
+
+Promise.all(checks).then(([lookup, checkin, admin, rsvp]) => {
+  if (lookup.status !== 404 || lookup.allowOrigin !== origin || checkin.status !== 401 || admin.status !== 401
+    || (includeRsvp && (rsvp.status !== 400 || rsvp.allowOrigin !== origin))) {
     process.exitCode = 1
   }
 }).catch((error) => {

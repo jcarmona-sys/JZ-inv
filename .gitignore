@@ -8,6 +8,7 @@ assets/original.png
 assets/flores.png
 assets/ilustracion.png
 assets/optimized/source-png/
+JZ-inv_fotografias/
 
 # Real guest registers must never be committed to a public static repository.
 data/guests.json

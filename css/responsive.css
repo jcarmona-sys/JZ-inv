@@ -110,3 +110,28 @@
   .pass-card__details { align-self: center; }
   .pass-card__qr { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
+
+@media (max-width: 700px) {
+  .couple-story { padding-block: 52px 66px; }
+  .couple-story__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .couple-photo--together { grid-column: 1 / -1; order: -1; width: min(100%, 480px); justify-self: center; transform: none; }
+  .couple-photo--together img { max-height: min(116vw, 570px); }
+  .couple-photo--bride, .couple-photo--groom { width: 100%; }
+  .couple-photo img { max-height: 410px; }
+  .couple-photo figcaption { font-size: 13px; }
+  .timeline li { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 10px 15px; }
+  .timeline li time { font-size: 10px; }
+  .timeline li span { font-size: 14px; }
+  .timeline li::before { top: 13px; }
+  .wedding-closing { grid-template-columns: minmax(0, 1fr); gap: 23px; padding-block: 46px 62px; }
+  .wedding-closing__photo { width: min(100%, 560px); justify-self: center; }
+  .wedding-closing__copy { text-align: center; }
+  .rsvp-card { margin-top: 40px; }
+}
+@media (max-width: 560px) {
+  .site-header nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .site-header nav a { overflow-wrap: anywhere; white-space: normal; font-size: clamp(8px, 2.5vw, 10px); }
+  .hero__copy > .outline-link { width: min(100%, 300px); }
+  .rsvp-card__actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .rsvp-card__actions button { width: 100%; }
+}

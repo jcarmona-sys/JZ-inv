@@ -90,10 +90,31 @@ Deno.serve(async (request) => {
 
     if (action === 'list_guests') {
       const { data, error } = await adminClient.from('guests')
-        .select('id,folio,first_name,last_name,party_size,table_id,status,notes,created_at,event_tables(label),attendance(checked_in_at)')
+        .select('id,folio,first_name,last_name,party_size,table_id,status,notes,created_at,rsvp_status,rsvp_responded_at,event_tables(label),attendance(checked_in_at)')
         .order('folio').limit(1000)
       if (error) throw error
       return reply({ guests: data ?? [] })
+    }
+
+    if (action === 'rsvp_settings') {
+      if (body?.isOpen === undefined) {
+        const { data, error } = await adminClient.from('rsvp_settings').select('is_open,closes_at').eq('id', 1).single()
+        if (error) throw error
+        return reply({ isOpen: data.is_open && (!data.closes_at || new Date(data.closes_at).getTime() > Date.now()), closesAt: data.closes_at })
+      }
+      if (typeof body.isOpen !== 'boolean') throw Object.assign(new Error('Estado de confirmación no válido.'), { status: 400 })
+      const { data, error } = await adminClient.from('rsvp_settings').update({ is_open: body.isOpen, updated_at: new Date().toISOString() })
+        .eq('id', 1).select('is_open,closes_at').single()
+      if (error) throw error
+      return reply({ isOpen: data.is_open, closesAt: data.closes_at })
+    }
+
+    if (action === 'update_rsvp') {
+      const guestId = cleanText(body.guestId, 36, true)
+      const rsvpStatus = cleanText(body.status, 20, true)
+      const { data, error } = await adminClient.rpc('admin_update_guest_rsvp', { p_guest_id: guestId, p_status: rsvpStatus })
+      if (error) throw error
+      return reply({ guestId, status: data.status, respondedAt: data.respondedAt })
     }
 
     if (action === 'create_guest') {

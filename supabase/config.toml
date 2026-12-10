@@ -32,3 +32,6 @@ verify_jwt = true
 
 [functions.check-in]
 verify_jwt = true
+
+[functions.rsvp-response]
+verify_jwt = false

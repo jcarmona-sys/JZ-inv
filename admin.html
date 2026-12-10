@@ -7,7 +7,7 @@
     <meta name="robots" content="noindex,nofollow" />
     <meta name="color-scheme" content="light" />
     <base href="./" />
-    <link rel="stylesheet" href="css/admin.css?v=20261208-refine-1" />
+    <link rel="stylesheet" href="css/admin.css?v=20261210-rsvp-photos" />
     <title>Administración privada · Zeret & Javier</title>
   </head>
   <body class="admin-body">
@@ -47,19 +47,25 @@
           <button type="button" data-view="overview" aria-current="page">Resumen</button>
           <button type="button" data-view="guests">Invitados</button>
           <button type="button" data-view="tables">Mesas</button>
-          <button type="button" data-view="scanner">Asistencia</button>
+          <button type="button" data-view="arrivals">Llegadas</button>
         </nav>
 
         <section class="admin-view" id="view-overview" aria-labelledby="overview-title">
           <h2 id="overview-title" class="visually-hidden">Resumen</h2>
           <div class="admin-stats">
-            <article><span>Pases activos</span><strong id="stat-active">—</strong></article>
-            <article><span>Lugares autorizados</span><strong id="stat-seats">—</strong></article>
-          <article><span>Con mesa asignada</span><strong id="stat-assigned">—</strong></article>
-          <article><span>Capacidad disponible</span><strong id="stat-capacity-free">—</strong></article>
-            <article><span>Ingresos registrados</span><strong id="stat-arrived">—</strong></article>
+            <article><span>Invitaciones activas</span><strong id="stat-active">—</strong></article>
+            <article><span>Asistencia confirmada</span><strong id="stat-confirmed">—</strong></article>
+            <article><span>No podrán asistir</span><strong id="stat-declined">—</strong></article>
+            <article><span>Pendientes de respuesta</span><strong id="stat-pending">—</strong></article>
+            <article><span>Con mesa asignada</span><strong id="stat-assigned">—</strong></article>
             <article><span>Sin mesa</span><strong id="stat-unassigned">—</strong></article>
+            <article><span>Lugares confirmados</span><strong id="stat-confirmed-seats">—</strong></article>
+            <article><span>Capacidad disponible</span><strong id="stat-capacity-free">—</strong></article>
           </div>
+          <article class="admin-card rsvp-settings">
+            <div><p class="admin-eyebrow">Confirmaciones</p><h3 id="rsvp-window-label">Consultando periodo…</h3><p id="rsvp-window-note" class="admin-note"></p></div>
+            <button class="admin-button admin-button--quiet" id="toggle-rsvp-window" type="button">Cambiar periodo</button>
+          </article>
           <article class="admin-card admin-card--welcome">
             <p class="admin-eyebrow">El gran día · 28 de diciembre de 2026</p>
             <h3>Un solo lugar para organizarlo todo.</h3>
@@ -73,7 +79,8 @@
           <div class="admin-toolbar">
             <label class="search-field"><span class="visually-hidden">Buscar por nombre o folio</span><input id="guest-search" type="search" placeholder="Buscar nombre o folio" autocomplete="off" /></label>
             <label class="filter-field"><span class="visually-hidden">Filtrar por mesa</span><select id="guest-table-filter"><option value="">Todas las mesas</option><option value="__unassigned">Sin mesa</option></select></label>
-            <label class="filter-field"><span class="visually-hidden">Filtrar por estado</span><select id="guest-status-filter"><option value="">Todos los estados</option><option value="active">Pase activo</option><option value="attended">Ingresó</option><option value="pending">Pendiente de ingreso</option><option value="revoked">Revocado</option></select></label>
+            <label class="filter-field"><span class="visually-hidden">Filtrar respuesta</span><select id="guest-rsvp-filter"><option value="">Todas las respuestas</option><option value="pending">Pendiente de responder</option><option value="confirmed">Confirmó asistencia</option><option value="declined">No podrá asistir</option></select></label>
+            <label class="filter-field"><span class="visually-hidden">Filtrar estado de invitación</span><select id="guest-status-filter"><option value="">Invitaciones activas y revocadas</option><option value="active">Activas</option><option value="revoked">Revocadas</option></select></label>
             <label class="admin-button admin-button--quiet file-button">Importar CSV<input id="csv-input" type="file" accept=".csv,text/csv" /></label>
             <button class="admin-button admin-button--quiet" id="export-csv" type="button">Exportar CSV</button>
             <a class="admin-button admin-button--quiet" id="download-csv-template" href="data/plantilla-invitados.csv" download>Descargar plantilla CSV</a>
@@ -90,10 +97,11 @@
               <input type="hidden" id="guest-id" />
               <label>Nombre<input id="guest-first-name" maxlength="100" required autocomplete="off" /></label>
               <label>Apellido <span class="optional">opcional</span><input id="guest-last-name" maxlength="100" autocomplete="off" /></label>
+              <label>Lugares autorizados<input id="guest-party-size" type="number" min="1" max="20" value="1" required /></label>
               <label>Mesa <span class="optional">opcional</span><select id="guest-table"><option value="">Sin asignar</option></select></label>
               <div class="form-wide form-actions"><button class="admin-button admin-button--primary" type="submit" id="save-guest">Crear pase</button><button class="admin-button admin-button--quiet" type="button" id="cancel-guest">Cancelar</button></div>
             </form>
-            <p class="admin-note">Cada pase autoriza a una persona. El folio y su QR se generan automáticamente.</p>
+            <p class="admin-note">El folio y el enlace individual se generan una sola vez. Editar nombre, respuesta o mesa conserva el mismo enlace.</p>
             <p class="admin-note" id="guest-form-status" role="status" aria-live="polite"></p>
             <div id="new-pass-result" class="new-pass-result" hidden></div>
           </div>
@@ -101,14 +109,10 @@
             <span id="selection-count">0 seleccionados</span>
             <label><span class="visually-hidden">Mesa para los invitados seleccionados</span><select id="bulk-table"><option value="">Sin asignar</option></select></label>
             <button class="admin-button admin-button--quiet" id="assign-selected" type="button">Asignar mesa</button>
-            <button class="admin-button admin-button--quiet" id="print-labels" type="button">Etiquetas QR · imprimir / PDF</button>
-            <label class="label-option">Invitados para etiquetas<select id="label-scope"><option value="selected">Seleccionados</option><option value="all">Todos los activos</option></select></label>
-            <label class="label-option"><input id="label-show-name" type="checkbox" /> Incluir nombre</label>
-            <label class="label-option">Tamaño del QR<select id="label-qr-size"><option value="18">18 mm</option><option value="22">22 mm</option><option value="25" selected>25 mm</option><option value="30">30 mm</option></select></label>
           </div>
           <div class="admin-table-wrap"><table class="admin-table">
-            <thead><tr><th><span class="visually-hidden">Seleccionar</span><input id="select-all" type="checkbox" aria-label="Seleccionar todos los resultados" /></th><th>Invitado / folio</th><th>Lugares</th><th>Mesa</th><th>Estado</th><th>Acciones</th></tr></thead>
-            <tbody id="guest-rows"><tr><td colspan="6" class="table-empty">Inicia sesión para cargar el padrón.</td></tr></tbody>
+            <thead><tr><th><span class="visually-hidden">Seleccionar</span><input id="select-all" type="checkbox" aria-label="Seleccionar todos los resultados" /></th><th>Invitado</th><th>Lugares</th><th>Mesa</th><th>Respuesta RSVP</th><th>Llegada</th><th>Acciones</th></tr></thead>
+            <tbody id="guest-rows"><tr><td colspan="7" class="table-empty">Inicia sesión para cargar el padrón.</td></tr></tbody>
           </table></div>
           <p class="admin-note" id="guest-list-status" role="status" aria-live="polite"></p>
           <div class="csv-help"><strong>Formato CSV:</strong> <code>nombre</code> es obligatorio; <code>apellido</code>, <code>mesa</code>, <code>personas</code> y <code>notas</code> son opcionales. Si se omite personas, se autoriza 1. Los nombres repetidos solo se advierten: nunca se descartan automáticamente.</div>
@@ -126,34 +130,21 @@
           <p class="admin-note">La mesa de Zeret y Javier puede registrarse por separado con capacidad para 2. Las capacidades se pueden cambiar; el sistema impide asignar más lugares de los disponibles.</p>
         </section>
 
-        <section class="admin-view" id="view-scanner" aria-labelledby="scanner-title" hidden>
-          <div class="section-heading"><div><p class="admin-eyebrow">Ingreso al evento</p><h2 id="scanner-title">Registrar asistencia</h2></div></div>
-          <div class="scanner-layout">
-            <div class="admin-card scanner-card">
-              <video id="scanner-video" playsinline muted aria-label="Vista de la cámara para escanear el código QR" hidden></video>
-              <div class="camera-placeholder" id="camera-placeholder"><span aria-hidden="true">⌗</span><p>El escáner solicita acceso a la cámara solo al iniciarlo.</p></div>
-              <div class="scanner-actions"><button class="admin-button admin-button--primary" id="start-scanner" type="button">Abrir cámara</button><button class="admin-button admin-button--quiet" id="stop-scanner" type="button" hidden>Cerrar cámara</button></div>
-              <p class="admin-note" id="scanner-status" role="status" aria-live="polite">El escaneo solo está disponible para cuentas administrativas.</p>
-            </div>
-            <div class="admin-card manual-checkin">
-              <p class="admin-eyebrow">Alternativa manual</p><h3>Buscar invitado</h3>
-              <label for="manual-search">Nombre, folio o pegar enlace del QR</label>
-              <div class="manual-search-row"><input id="manual-search" type="search" placeholder="Ej. JZ-001" autocomplete="off" /><button class="admin-button admin-button--quiet" id="manual-search-button" type="button">Buscar</button></div>
-              <div id="manual-results" class="manual-results"></div>
-              <div id="checkin-result" class="checkin-result" role="status" aria-live="polite" hidden></div>
-            </div>
+        <section class="admin-view" id="view-arrivals" aria-labelledby="arrivals-title" hidden>
+          <div class="section-heading"><div><p class="admin-eyebrow">El día de la celebración</p><h2 id="arrivals-title">Registrar llegada</h2></div></div>
+          <div class="admin-card manual-checkin">
+            <p class="admin-eyebrow">Búsqueda manual</p><h3>Buscar en la lista privada</h3>
+            <label for="manual-search">Nombre o folio</label>
+            <div class="manual-search-row"><input id="manual-search" type="search" placeholder="Ej. JZ-001" autocomplete="off" /><button class="admin-button admin-button--quiet" id="manual-search-button" type="button">Buscar</button></div>
+            <div id="manual-results" class="manual-results"></div>
+            <div id="checkin-result" class="checkin-result" role="status" aria-live="polite" hidden></div>
           </div>
-          <p class="admin-note">Una invitación registra una llegada por grupo, de acuerdo con sus lugares autorizados. Un segundo escaneo queda marcado como utilizado previamente; no crea otra asistencia.</p>
+          <p class="admin-note">Este registro lo realiza manualmente el equipo desde la sesión administrativa. Las confirmaciones previas y el historial de llegadas son datos distintos.</p>
         </section>
       </section>
     </main>
     <footer class="admin-footer"><span>Privado · JZ-inv</span><span>Los datos de invitados no forman parte de GitHub Pages.</span></footer>
 
-    <dialog class="admin-qr-dialog" id="admin-qr-dialog" aria-labelledby="admin-qr-title">
-      <div class="admin-qr-dialog__heading"><div><p class="admin-eyebrow">Pase individual</p><h2 id="admin-qr-title">Código QR</h2></div><button class="icon-button" id="close-admin-qr" type="button" aria-label="Cerrar código QR">×</button></div>
-      <img id="admin-qr-image" width="600" height="600" alt="Código QR personal del pase." />
-      <p id="admin-qr-folio" class="admin-note"></p>
-    </dialog>
-    <script type="module" src="js/admin.js?v=20261209-qr-fix-1"></script>
+    <script type="module" src="js/admin.js?v=20261210-rsvp-photos"></script>
   </body>
 </html>

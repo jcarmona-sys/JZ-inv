@@ -14,23 +14,26 @@ FILES = [
     "data/plantilla-invitados.csv",
     "calendar/boda.ics",
     "assets/mapa.png",
+    "assets/photos/01-zeret.webp",
+    "assets/photos/02-javier.webp",
+    "assets/photos/03-nosotros.webp",
+    "assets/photos/04-nuestra-historia.webp",
+    "assets/photos/05-compromiso.webp",
+    "assets/photos/06-para-siempre.webp",
     "assets/optimized/tarjeta-frente.webp",
     "assets/optimized/tarjeta-reverso.webp",
     "assets/optimized/ilustracion.webp",
     "assets/optimized/pase-impreso.webp",
-    "assets/optimized/pase-demo.png",
     "css/style.css",
     "css/animations.css",
     "css/responsive.css",
     "js/app.js",
-    "js/qr.js",
+    "js/music.js",
     "js/animations.js",
     "js/countdown.js",
     "js/invitations.js",
     "js/admin.js",
     "js/supabase-config.js",
-    "js/vendor/qrcode-generator.js",
-    "js/vendor/QR-LICENSE.md",
     "css/admin.css",
 ]
 
@@ -44,4 +47,4 @@ for relative in FILES:
 
 (PUBLISH / ".nojekyll").touch()
 print(f"Prepared {len(FILES)} static files in {PUBLISH}")
-print("Original PDFs, source images, and sequential pass QR assets were excluded.")
+print("Original PDFs and the temporary source folder are excluded; only the six approved optimized photos are packaged.")

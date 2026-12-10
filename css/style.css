@@ -195,16 +195,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .pass-card__folio { color: var(--ink-soft); font: 10px var(--display); letter-spacing: .12em; text-transform: uppercase; }
 .pass-card__folio strong { color: var(--wine); }
 .pass-card__table { display: inline-block; margin: 10px auto; padding: 8px 18px; border: 1px solid var(--gold); background: #f6eddd; color: var(--wine-deep); font: 700 16px var(--display); }
-.pass-card__qr-button { display: grid; justify-items: center; gap: 7px; width: fit-content; margin: 14px auto 8px; padding: 8px; border: 1px solid #d7c6ac; background: #fff; color: var(--wine); cursor: zoom-in; font: 10px var(--display); letter-spacing: .08em; }
-.pass-card__qr-button:focus-visible, .qr-dialog__close:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
-.pass-card__qr { display: block; width: 150px; height: 150px; image-rendering: pixelated; }
-.qr-dialog { width: min(92vw, 560px); max-width: 560px; padding: clamp(18px, 4vw, 34px); border: 1px solid var(--gold); background: var(--cream); color: var(--sepia); box-shadow: 0 24px 80px #24140f50; }
-.qr-dialog::backdrop { background: #24140fcc; }
-.qr-dialog__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.qr-dialog__heading h2 { margin: 0; color: var(--wine); font: 400 clamp(24px, 5vw, 38px)/1.1 var(--display); }
-.qr-dialog__close { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--gold); background: transparent; color: var(--wine); font-size: 28px; cursor: pointer; }
-.qr-dialog > img { display: block; width: min(76vw, 420px); height: auto; aspect-ratio: 1; margin: 20px auto 12px; border: 1px solid #d7c6ac; background: white; image-rendering: pixelated; }
-.qr-dialog > p { margin: 0; color: var(--ink-soft); text-align: center; font: italic 15px/1.45 var(--display); }
 .pass-card__disclaimer { margin: 0; color: #8f4e42; font: 10px var(--display); }
 .save-pass, .print-pass { margin-inline: 5px; }
 
@@ -236,4 +226,48 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .opening { color: CanvasText; background: Canvas; }
   .opening__velvet, .opening__frame, .hero__glow, .countdown, .site-footer { forced-color-adjust: none; }
   .button:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid Highlight; }
+}
+
+.couple-story { padding-block: 70px 88px; }
+.couple-story__heading { max-width: 640px; margin: 0 auto 34px; text-align: center; }
+.couple-story__heading h2 { margin: 10px 0; color: var(--wine-deep); font: 400 clamp(42px, 7vw, 66px)/1.05 var(--display); }
+.couple-story__heading h2 em { color: var(--gold); font-style: italic; }
+.couple-story__heading > p:last-child { color: var(--ink-soft); }
+.couple-story__grid { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.15fr) minmax(0, .86fr); gap: clamp(13px, 2.6vw, 30px); max-width: 1020px; margin: auto; align-items: end; }
+.couple-photo { min-width: 0; margin: 0; padding: 9px; border: 1px solid #b69759aa; background: #fffaf2; box-shadow: 0 16px 40px #42182012; }
+.couple-photo img { display: block; width: 100%; height: auto; max-height: 550px; object-fit: contain; background: #f4ebdf; }
+.couple-photo figcaption { padding: 11px 3px 4px; color: var(--wine); text-align: center; font: italic 16px var(--display); }
+.couple-photo--together { transform: translateY(-18px); }
+.couple-photo--together img { max-height: 620px; }
+.timeline li { grid-template-columns: minmax(145px, .85fr) minmax(0, 1.3fr); gap: 16px; align-items: start; }
+.timeline li::before { top: 11px; }
+.timeline li time { color: var(--wine); font: 600 11px/1.5 var(--display); letter-spacing: .04em; }
+.timeline li span { min-width: 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
+.timeline li span .timeline__photo { display: block; width: min(100%, 340px); height: auto; max-height: 255px; margin: 16px 0 2px; border: 1px solid var(--gold); object-fit: contain; object-position: left center; background: #f4ebdf; }
+.timeline li span .timeline__photo--ring { width: min(100%, 220px); max-height: 280px; }
+.timeline .timeline__final span { color: var(--wine-deep); font-weight: 700; }
+.wedding-closing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: clamp(28px, 6vw, 70px); align-items: center; padding-block: 70px 90px; }
+.wedding-closing__photo { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--gold); background: #fffaf2; box-shadow: var(--shadow-card); }
+.wedding-closing__photo img { display: block; width: 100%; height: auto; object-fit: contain; }
+.wedding-closing__copy h2 { margin: 14px 0 18px; color: var(--wine-deep); font: 400 clamp(42px, 6vw, 62px)/1.05 var(--display); }
+.wedding-closing__copy h2 em { color: var(--wine); font-style: italic; }
+.wedding-closing__copy blockquote { margin: 0; color: var(--ink-soft); font: italic clamp(19px, 2.3vw, 26px)/1.5 var(--display); }
+.pass-card__art img { height: auto; object-fit: contain; }
+.pass-card__details .outline-link { margin-inline: auto; }
+.rsvp-card { max-width: 720px; margin: 56px auto 0; padding: clamp(24px, 5vw, 45px); border: 1px solid var(--gold); background: #fffaf2; box-shadow: var(--shadow-card); text-align: center; }
+.rsvp-card h3 { margin: 9px 0 14px; color: var(--wine-deep); font: 400 clamp(34px, 5vw, 48px)/1.1 var(--display); }
+.rsvp-card__state { display: inline-block; margin: 0 auto 4px; padding: 7px 14px; border: 1px solid #93947c88; color: var(--wine); font: 600 11px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.rsvp-card__timestamp { min-height: 1.3em; color: var(--ink-soft); font: 12px var(--body); }
+.rsvp-card__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+.rsvp-card__actions[hidden] { display: none; }
+.button--wine { min-height: 46px; padding: 11px 20px; border: 1px solid var(--wine); background: var(--wine); color: var(--cream); cursor: pointer; font: 10px var(--display); letter-spacing: .12em; text-transform: uppercase; }
+.button--wine:hover { background: var(--wine-deep); }
+.button--wine:disabled, .rsvp-card__actions button:disabled { cursor: not-allowed; opacity: .55; }
+
+.music-controls { position: fixed; z-index: 45; right: 18px; bottom: 20px; display: flex; gap: 6px; padding: 5px; border: 1px solid #b69759aa; background: #fffaf2ee; box-shadow: 0 4px 18px #42182022; }
+.music-controls[hidden] { display: none; }
+.music-controls button { min-height: 40px; padding: 7px 12px; border: 0; background: transparent; color: var(--wine); cursor: pointer; font: 9px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.music-controls button:hover { background: var(--wine); color: var(--cream); }
+@media (max-width: 560px) {
+  .music-controls { right: 12px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
 }
