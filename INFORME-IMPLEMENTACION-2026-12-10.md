@@ -2,7 +2,7 @@
 
 ## Estado
 
-La migración y las funciones Edge están aplicadas a Supabase y sus pruebas remotas pasaron. La invitación y el panel están preparados localmente; aún no se ha realizado commit, push ni publicación de Pages. El inicio de sesión y la revisión del panel autenticado se dejan para la prueba manual en el entorno publicado, como se solicitó.
+La migración y las funciones Edge están aplicadas a Supabase y sus pruebas remotas pasaron. El código se publicó en GitHub Pages desde el commit `a516982`; el workflow #8 terminó exitosamente y la invitación pública se abrió desde una sesión independiente. El inicio de sesión y la revisión del panel autenticado se dejan para la prueba manual, como se solicitó.
 
 ## Arquitectura
 
@@ -34,6 +34,8 @@ Las seis fotos aprobadas son WebP optimizados, conservan dimensiones originales 
 - Prueba RSVP de extremo a extremo: invitado sintético único, consulta inicial, confirmación, verificación persistida, cambio a declinada y segunda verificación. El script borró solo su ID/marker y comprobó que no quedaran invitado, attendance ni rate-limit residual; la verificación posterior encontró cero filas sintéticas.
 - Navegador local: apertura del sobre y cambio de ambas caras verificados; seis fotos cargadas; la demostración sintética muestra RSVP deshabilitado; consola sin errores.
 - Resoluciones 320, 360, 390, 430 y 1280 px: sin desbordamiento horizontal en invitación ni shell del panel.
+- Publicación: GitHub Actions `Deploy wedding invitation to GitHub Pages` completó el run #8 para `a516982`; la URL pública abrió la invitación, el botón de apertura mostró la experiencia y las seis fotos cargaron con sus dimensiones esperadas. Consola pública sin errores. `admin.html#arrivals` cargó la pantalla de acceso.
+- El flujo autenticado del panel no se ejecutó en esta ronda para permitir que el administrador introduzca personalmente sus credenciales en el entorno publicado.
 - Supabase: proyecto `nabwuvcjsddpnougszht` activo; migraciones base y RSVP registradas. El primer `db push` sin `--yes` fue bloqueado sin cambios; después de la confirmación expresa se aplicó la nueva migración.
 
 Las capturas visuales de la apertura, la composición fotográfica y las resoluciones se presentaron en la conversación; no se incluyen capturas dentro del repositorio para evitar añadir archivos de perfil o datos del navegador.
@@ -44,9 +46,7 @@ Se descargaron exportaciones de solo lectura de invitados, mesas y administrador
 
 ## Pendiente para terminar producción
 
-1. Publicar en GitHub Pages tras el chequeo final, commit y push.
-2. Desde el panel publicado, iniciar sesión manualmente y validar lista, RSVP administrativo, mesas y búsqueda de llegadas sin alterar invitados reales.
-3. Comprobar invitación y fotos desde una sesión pública independiente.
+1. Desde el panel publicado, iniciar sesión manualmente y validar lista, RSVP administrativo, mesas y búsqueda de llegadas sin alterar invitados reales.
 
 ## Despliegue
 
