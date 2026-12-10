@@ -1,4 +1,4 @@
-.reveal-ready { opacity: 0; transform: translateY(24px); transition: opacity .85s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+.reveal-ready { opacity: 0; transform: translateY(24px); transition: opacity .85s ease, transform .9s var(--ease-standard); }
 .reveal-ready.is-visible { opacity: 1; transform: none; }
 .hero__copy.reveal-ready { transition-delay: .08s; }
 .hero__card.reveal-ready { transition-delay: .2s; }

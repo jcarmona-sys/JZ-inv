@@ -21,7 +21,7 @@ La demostración no consulta datos reales ni habilita confirmaciones. Los enlace
 
 ## Estructura
 
-- `index.html`, `css/`, `js/`: invitación, interacciones, RSVP y estilos mobile-first.
+- `index.html`, `css/tokens.css`, `css/`, `js/`: invitación, interacciones, RSVP y estilos mobile-first con variables visuales compartidas.
 - `admin.html`, `css/admin.css`, `js/admin.js`: gestión autenticada de invitados, mesas, confirmaciones y llegadas manuales.
 - `assets/photos/`: seis fotografías seleccionadas. La música se integra mediante iframe oficial de Spotify, sin almacenar el audio.
 - `assets/optimized/`: artes aprobados ya disponibles. Los originales impresos están aplanados; sus siluetas y ornamentos no pueden aislarse sin degradar el arte.

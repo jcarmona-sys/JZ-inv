@@ -1,22 +1,12 @@
 :root {
   color-scheme: light;
-  --cream: #faf2e7;
-  --cream-card: #fffaf3;
-  --wine: #792332;
-  --wine-deep: #421820;
-  --gold: #b69759;
-  --sepia: #633b27;
-  --muted: #746251;
-  --line: #dfd0bc;
-  --olive: #717154;
-  --danger: #8d2934;
-  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-family: var(--body);
   background: var(--cream);
   color: var(--sepia);
 }
 * { box-sizing: border-box; }
 html { max-width: 100%; overflow-x: clip; }
-body { max-width: 100%; margin: 0; overflow-x: clip; background: var(--cream); font: 16px/1.5 "Palatino Linotype", "Book Antiqua", Georgia, serif; }
+body { max-width: 100%; margin: 0; overflow-x: clip; background: var(--cream); font: 16px/1.5 var(--body); }
 button, input, select, textarea { font: inherit; }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
@@ -25,22 +15,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .admin-skip { position: fixed; z-index: 10; top: 8px; left: 8px; padding: 10px 14px; transform: translateY(-150%); background: white; color: var(--wine); }
 .admin-skip:focus { transform: none; }
 .admin-header { display: flex; align-items: center; gap: 20px; min-height: 112px; padding: 18px max(22px, calc((100% - 1180px) / 2)); background: var(--wine-deep); color: var(--cream); }
-.admin-brand { display: grid; place-items: center; width: 58px; height: 58px; flex: 0 0 58px; border: 1px solid var(--gold); border-radius: 50%; color: var(--cream); font: 26px/1 "Segoe Script", cursive; text-decoration: none; }
+.admin-brand { display: grid; place-items: center; width: 58px; height: 58px; flex: 0 0 58px; border: 1px solid var(--gold); border-radius: 50%; color: var(--cream); font: 26px/1 var(--script); text-decoration: none; }
 .admin-brand i { color: var(--gold); font-style: normal; }
-.admin-header h1 { margin: 1px 0 0; font: 400 clamp(22px, 3.4vw, 32px)/1.15 "Bodoni MT", Georgia, serif; }
-.admin-eyebrow { margin: 0; color: var(--wine); font: 600 10px/1.4 Georgia, serif; letter-spacing: .17em; text-transform: uppercase; }
+.admin-header h1 { margin: 1px 0 0; font: 400 clamp(22px, 3.4vw, 32px)/1.15 var(--display); }
+.admin-eyebrow { margin: 0; color: var(--wine); font: 600 10px/1.4 var(--editorial); letter-spacing: .17em; text-transform: uppercase; }
 .admin-header .admin-eyebrow { color: #e0cfa9; }
-.admin-back { margin-left: auto; padding: 10px 12px; border: 1px solid #dfcfaa66; color: var(--cream); font: 11px Georgia, serif; letter-spacing: .05em; text-decoration: none; }
+.admin-back { margin-left: auto; padding: 10px 12px; border: 1px solid #dfcfaa66; color: var(--cream); font: 11px var(--editorial); letter-spacing: .05em; text-decoration: none; }
 .admin-main { width: min(1180px, calc(100% - 40px)); min-width: 0; min-height: calc(100vh - 175px); margin: 0 auto; padding: 44px 0 80px; }
 .admin-login { width: min(100%, 440px); margin: 36px auto; padding: clamp(25px, 6vw, 46px); border: 1px solid var(--gold); background: var(--cream-card); box-shadow: 0 18px 55px #42182014; text-align: center; }
 .admin-login__ornament { margin-bottom: 4px; color: var(--gold); font-size: 26px; }
-.admin-login h2 { margin: 8px 0 4px; color: var(--wine-deep); font: 400 40px/1.12 "Bodoni MT", Georgia, serif; }
+.admin-login h2 { margin: 8px 0 4px; color: var(--wine-deep); font: 400 40px/1.12 var(--display); }
 .admin-login > p:not(.admin-eyebrow):not(.admin-note) { margin: 0 0 23px; color: var(--muted); font-size: 14px; }
 .admin-login form { display: grid; gap: 9px; text-align: left; }
 .admin-login label, .admin-form label, .table-form label, .manual-checkin > label { color: var(--wine-deep); font-size: 13px; font-weight: 700; }
 .admin-login input, .admin-form input, .admin-form select, .admin-form textarea, .table-form input, .admin-toolbar input, .admin-toolbar select, .selection-bar select, .manual-checkin input { width: 100%; min-height: 46px; padding: 9px 12px; border: 1px solid #bcaa93; border-radius: 0; background: #fffdfa; color: var(--sepia); }
 .admin-login input { margin-bottom: 7px; }
-.admin-button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border: 1px solid var(--gold); border-radius: 0; cursor: pointer; font: 600 11px/1.35 Georgia, serif; letter-spacing: .07em; text-align: center; text-decoration: none; text-transform: uppercase; transition: background .18s ease, color .18s ease, border-color .18s ease; }
+.admin-button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 7px; padding: 9px 15px; border: 1px solid var(--gold); border-radius: 0; cursor: pointer; font: 600 11px/1.35 var(--editorial); letter-spacing: .07em; text-align: center; text-decoration: none; text-transform: uppercase; transition: background var(--duration-fast) ease, color var(--duration-fast) ease, border-color var(--duration-fast) ease; }
 .admin-button--primary { background: var(--wine); color: white; }
 .admin-button--primary:hover { background: var(--wine-deep); }
 .admin-button--quiet { background: transparent; color: var(--wine); }
@@ -51,21 +41,21 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .admin-setup-note { margin: 17px 0; padding: 12px 14px; border-left: 3px solid var(--gold); background: #f3eadb; color: var(--sepia); font-size: 13px; text-align: left; }
 .admin-setup-note a { color: var(--wine); }
 .admin-welcome { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
-.admin-welcome h2, .section-heading h2 { margin: 3px 0 0; color: var(--wine-deep); font: 400 clamp(34px, 6vw, 50px)/1.08 "Bodoni MT", Georgia, serif; }
+.admin-welcome h2, .section-heading h2 { margin: 3px 0 0; color: var(--wine-deep); font: 400 clamp(34px, 6vw, 50px)/1.08 var(--display); }
 .admin-nav { display: flex; gap: 4px; overflow-x: auto; padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
-.admin-nav button { min-height: 44px; padding: 8px 15px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font: 600 11px Georgia, serif; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.admin-nav button { min-height: 44px; padding: 8px 15px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font: 600 11px var(--editorial); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .admin-nav button[aria-current="page"] { border-bottom-color: var(--wine); color: var(--wine); }
 .admin-view { padding-top: 26px; }
 .admin-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .admin-stats article { display: grid; gap: 10px; min-height: 118px; align-content: center; padding: 18px; border: 1px solid var(--line); background: var(--cream-card); }
 .admin-stats span { color: var(--muted); font-size: 12px; }
-.admin-stats strong { color: var(--wine); font: 400 40px/.95 "Bodoni MT", Georgia, serif; }
+.admin-stats strong { color: var(--wine); font: 400 40px/.95 var(--display); }
 .admin-card { padding: clamp(18px, 3vw, 28px); border: 1px solid var(--line); background: var(--cream-card); }
 .admin-card--welcome { margin-top: 22px; padding: clamp(24px, 5vw, 46px); background: linear-gradient(130deg, #fffaf3, #f4e9d7); }
-.admin-card--welcome h3 { margin: 6px 0; color: var(--wine-deep); font: 400 clamp(28px, 5vw, 40px)/1.15 "Bodoni MT", Georgia, serif; }
+.admin-card--welcome h3 { margin: 6px 0; color: var(--wine-deep); font: 400 clamp(28px, 5vw, 40px)/1.15 var(--display); }
 .admin-card--welcome > p:not(.admin-eyebrow) { max-width: 690px; color: var(--muted); }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-.section-heading h3 { margin: 2px 0; color: var(--wine-deep); font: 400 28px/1.15 "Bodoni MT", Georgia, serif; }
+.section-heading h3 { margin: 2px 0; color: var(--wine-deep); font: 400 28px/1.15 var(--display); }
 .admin-toolbar { display: flex; align-items: center; gap: 9px; margin: 18px 0; }
 .search-field { flex: 1 1 290px; }
 .filter-field { flex: 0 1 155px; min-width: 130px; }
@@ -74,16 +64,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .admin-table-wrap { overflow-x: auto; border: 1px solid var(--line); background: var(--cream-card); }
 .admin-table { width: 100%; min-width: 780px; border-collapse: collapse; }
 .admin-table th, .admin-table td { padding: 12px 11px; border-bottom: 1px solid #e8ddce; text-align: left; vertical-align: middle; }
-.admin-table th { background: #f1e7d8; color: #634334; font: 600 10px Georgia, serif; letter-spacing: .08em; text-transform: uppercase; }
+.admin-table th { background: #f1e7d8; color: #634334; font: 600 10px var(--editorial); letter-spacing: .08em; text-transform: uppercase; }
 .admin-table th:first-child, .admin-table td:first-child { width: 44px; text-align: center; }
 .admin-table tbody tr:last-child td { border-bottom: 0; }
 .admin-table input[type="checkbox"], .selection-bar input { width: 18px; height: 18px; accent-color: var(--wine); }
 .guest-name { display: block; color: var(--wine-deep); font-weight: 700; }
-.guest-folio { display: block; margin-top: 2px; color: var(--muted); font: 10px Georgia, serif; letter-spacing: .08em; }
-.status-pill { display: inline-block; padding: 4px 7px; border: 1px solid #a5a385; color: #53563a; font: 10px Georgia, serif; white-space: nowrap; }
+.guest-folio { display: block; margin-top: 2px; color: var(--muted); font: 10px var(--editorial); letter-spacing: .08em; }
+.status-pill { display: inline-block; padding: 4px 7px; border: 1px solid #a5a385; color: #53563a; font: 10px var(--editorial); white-space: nowrap; }
 .status-pill--revoked { border-color: #d4a0a2; color: var(--danger); }
 .row-actions { display: flex; flex-wrap: wrap; gap: 5px; }
-.row-actions button { min-height: 34px; padding: 6px 8px; border: 1px solid #d1bea3; background: transparent; color: var(--wine); cursor: pointer; font: 10px Georgia, serif; }
+.row-actions button { min-height: 34px; padding: 6px 8px; border: 1px solid #d1bea3; background: transparent; color: var(--wine); cursor: pointer; font: 10px var(--editorial); }
 .row-actions button:hover { background: #7923320d; }
 .table-empty { padding: 28px !important; color: var(--muted); text-align: center !important; }
 .admin-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -99,11 +89,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .selection-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 11px; border: 1px solid #d8c7ad; background: #f5ecde; }
 .selection-bar > span { margin-right: auto; color: var(--wine-deep); font-size: 13px; }
 .selection-bar select { min-width: 150px; min-height: 42px; }
-.admin-qr-dialog { width: min(92vw, 560px); max-width: 560px; max-height: 92dvh; overflow: auto; padding: clamp(18px, 4vw, 34px); border: 1px solid var(--gold); background: var(--cream-card); color: var(--sepia); box-shadow: 0 24px 80px #24140f50; }
-.admin-qr-dialog::backdrop { background: #24140fcc; }
-.admin-qr-dialog__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.admin-qr-dialog__heading h2 { margin: 0; color: var(--wine); font: 400 clamp(24px, 5vw, 38px)/1.1 var(--display); }
-.admin-qr-dialog > img { display: block; width: min(76vw, 420px); height: auto; aspect-ratio: 1; margin: 20px auto 12px; border: 1px solid #d7c6ac; background: white; image-rendering: pixelated; }
 .csv-help { margin-top: 17px; padding: 12px 14px; border-left: 3px solid var(--olive); background: #efeddf; color: #50503e; font-size: 12px; }
 .csv-help code { color: var(--wine); }
 .csv-preview { margin-block: 16px 20px; padding: clamp(14px, 3vw, 24px); }
@@ -111,7 +96,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .csv-preview-wrap { max-height: 380px; overflow: auto; border: 1px solid var(--line); background: var(--cream-card); }
 .csv-preview-table { width: 100%; min-width: 610px; border-collapse: collapse; font-size: 12px; }
 .csv-preview-table th, .csv-preview-table td { padding: 9px 10px; border-bottom: 1px solid #e8ddce; text-align: left; vertical-align: top; }
-.csv-preview-table th { position: sticky; top: 0; background: #f1e7d8; color: #634334; font: 600 10px Georgia, serif; letter-spacing: .06em; text-transform: uppercase; }
+.csv-preview-table th { position: sticky; top: 0; background: #f1e7d8; color: #634334; font: 600 10px var(--editorial); letter-spacing: .06em; text-transform: uppercase; }
 .csv-preview-table td[data-kind="error"] { color: #8a2b3b; }
 .csv-preview-table td[data-kind="warning"] { color: #755518; }
 .csv-preview-table td[data-kind="ok"] { color: #405d45; }
@@ -125,17 +110,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .text-button { color: var(--wine); font-weight: 700; text-underline-offset: 3px; }
 .table-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 12px; }
 .table-item { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--line); background: var(--cream-card); }
-.table-item h3 { margin: 0; color: var(--wine-deep); font: 400 24px/1.1 "Bodoni MT", Georgia, serif; }
+.table-item h3 { margin: 0; color: var(--wine-deep); font: 400 24px/1.1 var(--display); }
 .table-item p { margin: 0; color: var(--muted); font-size: 12px; }
 .table-item button { justify-self: start; margin-top: 4px; }
-.scanner-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr); gap: 16px; }
-.scanner-card, .manual-checkin { min-width: 0; }
-.scanner-card video { display: block; width: 100%; max-height: 440px; aspect-ratio: 4 / 3; object-fit: cover; background: #201116; }
-.camera-placeholder { display: grid; min-height: 240px; place-content: center; padding: 20px; background: #f1e6d8; color: var(--muted); text-align: center; }
-.camera-placeholder span { color: var(--gold); font-size: 54px; }
-.camera-placeholder p { max-width: 260px; margin: 4px auto; }
-.scanner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
-.manual-checkin h3 { margin: 3px 0 14px; color: var(--wine-deep); font: 400 29px/1.1 "Bodoni MT", Georgia, serif; }
+.manual-checkin { min-width: 0; }
+.manual-checkin h3 { margin: 3px 0 14px; color: var(--wine-deep); font: 400 29px/1.1 var(--display); }
 .manual-search-row { display: flex; gap: 7px; margin-top: 7px; }
 .manual-search-row input { min-width: 0; }
 .manual-results { display: grid; gap: 7px; margin-top: 12px; }
@@ -147,7 +126,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .checkin-result[data-status="no-table"] { border-color: #c4a55d; background: #fff4d8; color: #624c20; }
 .checkin-result[data-status="duplicate"] { border-color: #d79554; background: #fff0e0; color: #76401c; }
 .checkin-result[data-status="revoked"], .checkin-result[data-status="invalid"], .checkin-result[data-status="error"] { border-color: #bc777c; background: #f9e8e8; color: #782630; }
-.admin-footer { display: flex; justify-content: space-between; gap: 14px; padding: 20px max(22px, calc((100% - 1180px) / 2)); border-top: 1px solid var(--line); color: var(--muted); font: 11px Georgia, serif; }
+.admin-footer { display: flex; justify-content: space-between; gap: 14px; padding: 20px max(22px, calc((100% - 1180px) / 2)); border-top: 1px solid var(--line); color: var(--muted); font: 11px var(--editorial); }
 body[data-printing="labels"] { background: white; }
 
 @media (max-width: 760px) {
@@ -160,7 +139,6 @@ body[data-printing="labels"] { background: white; }
   .search-field { flex-basis: 100%; }
   .filter-field { flex: 1 1 135px; min-width: 0; }
   .admin-toolbar > button, .admin-toolbar .file-button { flex: 1 1 135px; }
-  .scanner-layout { grid-template-columns: 1fr; }
   .table-form { grid-template-columns: 1fr 1fr; }
   .table-form button { grid-column: 1 / -1; }
 }

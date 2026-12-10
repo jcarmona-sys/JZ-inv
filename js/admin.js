@@ -20,9 +20,9 @@ async function requestJson(url, options = {}) {
   let response
   try { response = await fetch(url, options) }
   catch (error) {
-    const endpoint = new URL(url).pathname.startsWith('/functions/') ? 'servicio administrativo' : 'Supabase Auth'
+    const endpoint = new URL(url).pathname.startsWith('/functions/') ? 'servicio de administración' : 'acceso'
     console.warn('[JZ-inv network failure]', { endpoint, name: error instanceof Error ? error.name : 'Error' })
-    throw new Error(`No se pudo conectar con el ${endpoint}. Revisa la conexión y las políticas del navegador.`)
+    throw new Error(`No se pudo conectar con el ${endpoint}. Comprueba tu conexión e inténtalo de nuevo.`)
   }
   const contentType = response.headers.get('content-type') ?? ''
   const data = contentType.includes('json') ? await response.json().catch(() => null) : null
@@ -32,24 +32,24 @@ async function requestJson(url, options = {}) {
       .find((value) => typeof value === 'string')?.toLowerCase() ?? ''
     console.warn('[JZ-inv API]', { status: response.status, code: code || undefined, json: !!data })
     if (code === 'email_not_confirmed' || serverMessage.includes('email not confirmed')) {
-      throw new Error('El correo de la cuenta aún no está confirmado en Supabase Auth.')
+      throw new Error('El correo de administración aún no está confirmado. Revisa tu bandeja de entrada.')
     }
     if (code === 'invalid_credentials' || code === 'invalid_grant' || serverMessage.includes('invalid login credentials')) {
-      throw new Error('Supabase rechazó el acceso. Verifica el correo y la contraseña de la cuenta de Auth.')
+      throw new Error('El correo o la contraseña no coinciden. Revísalos e inténtalo de nuevo.')
     }
     if (code.includes('rate_limit') || response.status === 429) {
       throw new Error('Se realizaron varios intentos. Espera un momento antes de volver a iniciar sesión.')
     }
     if (code === 'user_banned' || code === 'user_locked') {
-      throw new Error('La cuenta tiene el acceso temporalmente bloqueado. Revisa su estado en Supabase Auth.')
+      throw new Error('El acceso está temporalmente bloqueado. Inténtalo más tarde o contacta a los novios.')
     }
-    if (response.status === 400 && code) throw new Error(`Supabase rechazó la solicitud (${code}). Revisa la configuración de la cuenta.`)
+    if (response.status === 400 && code) throw new Error('No fue posible completar el acceso. Revisa que la cuenta esté habilitada e inténtalo de nuevo.')
     if (response.status === 401) throw new Error('La sesión no fue aceptada. Vuelve a iniciar sesión.')
     if (response.status === 403) throw new Error('La cuenta inició sesión, pero no tiene permiso administrativo activo.')
     if (typeof data?.error === 'string' && data.error.length <= 220) throw new Error(data.error)
-    throw new Error(`Supabase no pudo completar la solicitud (${response.status}). Revisa el estado de Auth y vuelve a intentar.`)
+    throw new Error('No se pudo completar la solicitud. Inténtalo de nuevo en unos momentos.')
   }
-  if (!data || typeof data !== 'object') throw new Error('Supabase respondió en un formato inesperado. Inténtalo de nuevo.')
+  if (!data || typeof data !== 'object') throw new Error('No pudimos procesar la respuesta. Inténtalo de nuevo.')
   return data
 }
 
@@ -100,7 +100,7 @@ async function signOut() {
 async function getLink(guest) {
   const result = await functionCall('manage-invitations', { action: 'get_link', id: guest.id })
   const link = new URL(result.link)
-  if (link.origin !== 'https://jcarmona-sys.github.io' || link.pathname !== '/JZ-inv/') throw new Error('Supabase devolvió un enlace fuera del dominio de la invitación.')
+  if (link.origin !== 'https://jcarmona-sys.github.io' || link.pathname !== '/JZ-inv/') throw new Error('El enlace generado no corresponde a esta invitación. No lo compartas; inténtalo de nuevo más tarde.')
   return link.href
 }
 
@@ -628,7 +628,7 @@ function bindEvents() {
     try {
       await functionCall('manage-invitations', { action: 'assign_table', guestIds: ids, tableId: $('bulk-table').value || null })
       state.selected.clear(); await loadData()
-      setStatus('guest-list-status', `${ids.length} pases actualizados. La capacidad se validó en la base privada.`)
+    setStatus('guest-list-status', `${ids.length} pases actualizados. Se respetó la capacidad de cada mesa.`)
     } catch (error) { setStatus('guest-list-status', error.message, 'error') }
   })
   $('table-form').addEventListener('submit', async (event) => {
@@ -673,5 +673,5 @@ if (!supabaseConfigured) {
   $('setup-notice').hidden = false
   $('login-form').querySelectorAll('input,button').forEach((control) => { control.disabled = true })
 }
-else setStatus('login-status', 'Acceso seguro. La clave pública se limita por RLS y nunca incluye secretos administrativos.')
+else setStatus('login-status', 'Tu acceso es reservado al equipo de la celebración.')
 bindEvents()

@@ -40,8 +40,8 @@ function initializeOpening() {
         main.inert = false
         document.body.classList.remove('is-intro-open')
         title?.focus({ preventScroll: true })
-      }, 560)
-    }, 1450)
+      }, 420)
+    }, 1000)
   }
 
   openButton.addEventListener('click', () => finish(true), { once: true })

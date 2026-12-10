@@ -4,6 +4,7 @@ import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 ERRORS = []
@@ -18,6 +19,7 @@ class References(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.refs = []
         self.ids = []
+        self.anchors = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -25,6 +27,10 @@ class References(HTMLParser):
             self.ids.append(attrs["id"])
         for key in ("src", "href"):
             value = attrs.get(key, "")
+            if key == "href" and value.startswith("#") and len(value) > 1:
+                self.anchors.append(value[1:])
+            elif key == "href" and "#" in value and not value.startswith(("https://", "http://", "mailto:", "data:")):
+                self.anchors.append(value.split("#", 1)[1])
             if value and not value.startswith(("https://", "http://", "mailto:", "#", "data:")):
                 self.refs.append(value.split("#", 1)[0].split("?", 1)[0])
 
@@ -42,11 +48,30 @@ for root in (ROOT, ROOT / "docs"):
         for ref in parser.refs:
             if ref and not (root / ref).exists():
                 ERRORS.append(f"Missing {path.relative_to(ROOT)} reference: {ref}")
+        for anchor in parser.anchors:
+            if anchor not in parser.ids:
+                ERRORS.append(f"Missing {path.relative_to(ROOT)} anchor target: #{anchor}")
 
 for stylesheet in (ROOT / "css").glob("*.css"):
     source = stylesheet.read_text(encoding="utf-8")
     if source.count("{") != source.count("}"):
         ERRORS.append(f"Unbalanced CSS braces: {stylesheet.relative_to(ROOT)}")
+    for raw_url in re.findall(r"url\([\"']?([^\)\"'\s]+)", source):
+        if raw_url.startswith(("data:", "https://", "http://", "#")):
+            continue
+        local_url = urlsplit(raw_url).path
+        if local_url and not (stylesheet.parent / unquote(local_url)).exists():
+            ERRORS.append(f"Missing CSS asset in {stylesheet.relative_to(ROOT)}: {raw_url}")
+
+all_css = "\n".join(path.read_text(encoding="utf-8") for path in (ROOT / "css").glob("*.css"))
+defined_tokens = set(re.findall(r"--([\w-]+)\s*:", all_css))
+used_tokens = set(re.findall(r"var\(--([\w-]+)", all_css))
+for missing_token in sorted(used_tokens - defined_tokens):
+    ERRORS.append(f"CSS references undefined design token: --{missing_token}")
+tokens = (ROOT / "css/tokens.css").read_text(encoding="utf-8")
+for required_token in ("--wine:", "--gold:", "--cream:", "--display:", "--body:", "--script:", "--measure:", "--shadow-card:", "--duration-fast:"):
+    if required_token not in tokens:
+        ERRORS.append(f"Shared design tokens are missing {required_token[:-1]}")
 
 event = json.loads((ROOT / "data/event.json").read_text(encoding="utf-8"))
 if event.get("startsAt") != "2026-12-28T14:00:00-06:00" or event.get("timeZone") != "America/Mexico_City":
@@ -100,6 +125,11 @@ if 'allow="autoplay' in index or "?autoplay=" in index:
     ERRORS.append("Spotify Embed must not attempt autoplay")
 if f"open.spotify.com/embed/track/{spotify_track}" in index and ("token=" in index or "folio=" in index):
     ERRORS.append("The Spotify embed URL must not include invite tokens or guest identifiers")
+for page_name, source in (("index.html", index), ("admin.html", admin)):
+    if 'css/tokens.css' not in source:
+        ERRORS.append(f"The shared design system is not loaded in {page_name}")
+    if "localhost" in source or "127.0.0.1" in source:
+        ERRORS.append(f"A development-only address remains in {page_name}")
 
 demo = json.loads((ROOT / "data/guests.example.json").read_text(encoding="utf-8"))
 if demo.get("testOnly") is not True or len(demo.get("guests", [])) != 1 or demo["guests"][0].get("folio") != "DEMO-001":

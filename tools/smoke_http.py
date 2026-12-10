@@ -13,6 +13,7 @@ paths = [
     "",
     "admin.html",
     "css/style.css",
+    "css/tokens.css",
     "css/animations.css",
     "css/responsive.css",
     "js/app.js",

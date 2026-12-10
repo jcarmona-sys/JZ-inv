@@ -25,6 +25,7 @@ FILES = [
     "assets/optimized/ilustracion.webp",
     "assets/optimized/pase-impreso.webp",
     "css/style.css",
+    "css/tokens.css",
     "css/animations.css",
     "css/responsive.css",
     "js/app.js",

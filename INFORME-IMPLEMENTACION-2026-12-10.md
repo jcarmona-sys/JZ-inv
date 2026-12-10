@@ -57,3 +57,16 @@ La preparación y publicación están documentadas en `README.md`. GitHub Action
 Se sustituye el reproductor de archivo por Spotify Embed oficial para `Arrópame`, de José Madero (pista `2tw0PxSHWMSI5Syb5AnIPW`). El iframe no activa autoplay, mantiene los controles de Spotify y no recibe el token RSVP ni información de invitados; el enlace directo queda visible. No se almacena ni redistribuye audio. La disponibilidad, duración reproducible y necesidad de iniciar sesión dependen de Spotify y del entorno del invitado.
 
 La prueba visual mostró la etiqueta «Preview» dentro del reproductor. Esto describe el modo entregado por Spotify en ese entorno; no es un error de carga de JZ-inv. El propietario y los invitados pueden abrir la canción en Spotify para comprobar la reproducción disponible en sus cuentas y dispositivos.
+
+La revisión UX/UI del 10 de diciembre de 2026 compartió los tokens de color, tipografía, escala y movimiento entre la invitación y el panel, retiró estilos residuales del lector QR y simplificó los avisos visibles. La apertura ahora concluye en aproximadamente 1.4 s.
+
+## Control visual final · 10 de diciembre de 2026
+
+- Se verificó localmente la invitación y el panel de acceso en Chromium a 320, 360, 375, 390, 414, 430, 480, 768, 1024, 1280, 1366, 1440 y 1920 px. No se detectó desbordamiento horizontal en ninguno.
+- La apertura del sobre dejó visible el contenido de la invitación; el arte frontal completo se comprobó después de terminar su transición. Se tomaron capturas móvil y escritorio de la composición y una captura móvil del panel sin datos de sesión. Las evidencias se mostraron en el registro de revisión; no se guardaron dentro del repositorio.
+- La consola del navegador no registró errores ni advertencias durante estas comprobaciones. El panel quedó en su pantalla de acceso; no se iniciaron sesiones ni se consultaron o modificaron invitados.
+- `package_site.py`, `check_static.py`, `smoke_http.py`, `node --check` de los módulos y `git diff --check` pasaron. La validación confirma las seis fotos exactas en `docs/`, rutas y anclas locales, recursos CSS, variables compartidas, artefactos estáticos disponibles y exclusión del audio no autorizado.
+- No se ejecutó una prueba automatizada del RSVP contra el proyecto activo: implicaría operaciones de prueba persistentes y esta revisión preserva los registros reales. Tampoco se simularon preferencias del sistema para reduced motion ni se probaron Safari/Firefox; se revisó que el soporte `prefers-reduced-motion` existente siga en los estilos.
+- No hay una fuente musical propia autorizada; la canción sigue integrada mediante el reproductor oficial de Spotify. Sus vistas previas, inicio de sesión y reproducción dependen del proveedor y del dispositivo.
+
+La captura inicial de escritorio durante el cambio de viewport coincidió con el renderizado de la tarjeta; tras terminarlo, se confirmó que ambas caras cargan completas y no se reportó como defecto.
